@@ -2,29 +2,31 @@
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BON_BON IA APPLICATION - HOME SEJAJAR</title><script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Inter,system-ui,sans-serif;background:#f1f5f9;color:#0f172a}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f1f5f9;color:#0f172a;min-height:100vh}
 </style>
 </head>
 <body>
 <!-- LOGIN BON_BON -->
-<div id="loginPage" style="position:fixed; inset:0; background:#0f172a; z-index:9999; display:flex; align-items:center; justify-content:center; font-family:sans-serif;">
-  <div style="background:white; padding:30px; border-radius:16px; width:320px; text-align:center;">
+<div id="loginPage" style="position:fixed; inset:0; background:#0f172a; z-index:99999; display:flex; align-items:center; justify-content:center; font-family:sans-serif; pointer-events:auto;">
+  <div style="background:white; padding:30px; border-radius:16px; width:320px; text-align:center; position:relative; z-index:100000; pointer-events:auto;">
     <h2 style="margin:0;">BON - BON IA</h2>
     <p style="color:#64748b; font-size:13px;">Login Tim Audit</p>
-    <input id="userInput" placeholder="Username" style="width:100%; padding:12px; margin:8px 0; border-radius:8px; border:1px solid #ddd; box-sizing:border-box;">
-    <input id="passInput" type="password" placeholder="Password" style="width:100%; padding:12px; margin:8px 0; border-radius:8px; border:1px solid #ddd; box-sizing:border-box;">
-    <button onclick="checkLogin()" style="width:100%; padding:12px; background:#2563eb; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">MASUK</button>
+    <input id="userInput" placeholder="Username" style="width:100%; padding:12px; margin:8px 0; border-radius:8px; border:1px solid #ddd; box-sizing:border-box; pointer-events:auto;">
+    <input id="passInput" type="password" placeholder="Password" style="width:100%; padding:12px; margin:8px 0; border-radius:8px; border:1px solid #ddd; box-sizing:border-box; pointer-events:auto;">
+    <button onclick="checkLogin()" style="width:100%; padding:12px; background:#2563eb; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; pointer-events:auto; position:relative; z-index:100001;">MASUK</button>
     <p id="loginError" style="color:red; font-size:13px; display:none;">Username / Password salah!</p>
   </div>
 </div>
+
 <script>
 const USERS = {
   "audit01": "12345",
   "audit02": "12345",
   "boni": "12345"
-};function checkLogin(){
+};
+function checkLogin(){
   let u = document.getElementById('userInput').value.trim();
-let p = document.getElementById('passInput').value.trim();
+  let p = document.getElementById('passInput').value.trim();
   if(USERS[u] && USERS[u] === p){
     document.getElementById('loginPage').style.display = 'none';
   } else {
@@ -33,8 +35,7 @@ let p = document.getElementById('passInput').value.trim();
 }
 </script>
 <style>
-{margin:0;font-family:Segoe UI...
-  
+{margin:0;font-family:Segoe UI,Arial...min-height:100vh}
 {margin:0;font-family:Segoe UI,Arial;background:#f0f4f0}
 .top{background:#0b4d2e;color:#fff;text-align:center;padding:8px;font-weight:800;border-radius:0 0 18px 18px;max-width:520px;margin:0 auto}
 .layout{display:grid;grid-template-columns:120px 1fr;gap:14px;padding:14px;max-width:1450px;margin:0 auto}

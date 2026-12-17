@@ -1,8 +1,9 @@
-<!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BON_BON IA APPLICATION - HOME SEJAJAR</title><script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 *{box-sizing:border-box}
-body
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f1f5f9;color:#0f172a;min-height:100vh}
+</style>
+</head>
+<body>
 <!-- LOGIN BON_BON -->
 <div id="loginPage" style="position:fixed; inset:0; background:#0f172a; z-index:9999; display:flex; align-items:center; justify-content:center; font-family:sans-serif;">
   <div style="background:white; padding:30px; border-radius:16px; width:320px; text-align:center;">
@@ -20,9 +21,10 @@ const USERS = {
   "audit01": "12345",
   "audit02": "12345",
   "boni": "12345"
-};function checkLogin(){
+};
+function checkLogin(){
   let u = document.getElementById('userInput').value.trim();
-let p = document.getElementById('passInput').value.trim();
+  let p = document.getElementById('passInput').value.trim();
   if(USERS[u] && USERS[u] === p){
     document.getElementById('loginPage').style.display = 'none';
   } else {

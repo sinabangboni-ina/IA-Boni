@@ -17,23 +17,17 @@ body
 
 <script>
 const USERS = {
-  "AUDIT01": "12345",
-  "AUDIT02": "12345",
-  "BONI": "bonbon123"
-};
-function checkLogin(){
-  let u = document.getElementById('userInput').value.trim().toUpperCase();
-  let p = document.getElementById('passInput').value.trim();
+  "audit01": "12345",
+  "audit02": "12345",
+  "boni": "12345"
+};function checkLogin(){
+  let u = document.getElementById('userlogin').value.trim();
+  let p = document.getElementById('passlogin').value.trim();
   if(USERS[u] && USERS[u] === p){
     document.getElementById('loginPage').style.display = 'none';
-    localStorage.setItem('bonbon_user', u);
-    alert('Selamat datang ' + u);
   } else {
     document.getElementById('loginError').style.display = 'block';
   }
-}
-if(localStorage.getItem('bonbon_user')){
-  document.getElementById('loginPage').style.display = 'none';
 }
 </script>
 {margin:0;font-family:Segoe UI,Arial;background:#f0f4f0}

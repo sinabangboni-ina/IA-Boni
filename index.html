@@ -21,8 +21,8 @@ const USERS = {
   "audit02": "12345",
   "boni": "12345"
 };function checkLogin(){
-  let u = document.getElementById('userlogin').value.trim();
-  let p = document.getElementById('passlogin').value.trim();
+  let u = document.getElementById('userInput').value.trim();
+let p = document.getElementById('passInput').value.trim();
   if(USERS[u] && USERS[u] === p){
     document.getElementById('loginPage').style.display = 'none';
   } else {

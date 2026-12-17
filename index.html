@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BON_BON IA APPLICATION - HOME SEJAJAR</title><script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body
+<!-- LOGIN BON_BON -->
+<div id="loginPage" style="position:fixed; inset:0; background:#0f172a; z-index:9999; display:flex; align-items:center; justify-content:center; font-family:sans-serif;">
+  <div style="background:white; padding:30px; border-radius:16px; width:320px; text-align:center;">
+    <h2 style="margin:0;">BON - BON IA</h2>
+    <p style="color:#64748b; font-size:13px;">Login Tim Audit</p>
+    <input id="userInput" placeholder="Username" style="width:100%; padding:12px; margin:8px 0; border-radius:8px; border:1px solid #ddd; box-sizing:border-box;">
+    <input id="passInput" type="password" placeholder="Password" style="width:100%; padding:12px; margin:8px 0; border-radius:8px; border:1px solid #ddd; box-sizing:border-box;">
+    <button onclick="checkLogin()" style="width:100%; padding:12px; background:#2563eb; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">MASUK</button>
+    <p id="loginError" style="color:red; font-size:13px; display:none;">Username / Password salah!</p>
+  </div>
+</div>
+
+<script>
+const USERS = {
+  "AUDIT01": "12345",
+  "AUDIT02": "12345",
+  "BONI": "bonbon123"
+};
+function checkLogin(){
+  let u = document.getElementById('userInput').value.trim().toUpperCase();
+  let p = document.getElementById('passInput').value.trim();
+  if(USERS[u] && USERS[u] === p){
+    document.getElementById('loginPage').style.display = 'none';
+    localStorage.setItem('bonbon_user', u);
+    alert('Selamat datang ' + u);
+  } else {
+    document.getElementById('loginError').style.display = 'block';
+  }
+}
+if(localStorage.getItem('bonbon_user')){
+  document.getElementById('loginPage').style.display = 'none';
+}
+</script>
+{margin:0;font-family:Segoe UI,Arial;background:#f0f4f0}
+.top{background:#0b4d2e;color:#fff;text-align:center;padding:8px;font-weight:800;border-radius:0 0 18px 18px;max-width:520px;margin:0 auto}
+.layout{display:grid;grid-template-columns:120px 1fr;gap:14px;padding:14px;max-width:1450px;margin:0 auto}
+.sidebar{background:#0b4d2e;border-radius:28px;padding:14px 10px;display:flex;flex-direction:column;gap:10px;align-items:center;color:#fff}
+.side-btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;width:100%;padding:12px 6px;border-radius:20px;font-size:10px;font-weight:700;cursor:pointer}
+.side-btn.active{background:#e8f5e9;color:#0b4d2e}
+.header{padding:14px 20px;background:white;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 5px rgba(0,0,0,.1);position:sticky;top:0;z-index:10}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.nav button{padding:8px 14px;border-radius:20px;border:1px solid #ddd;background:white;cursor:pointer;font-weight:600;font-size:12px}
+.nav button.active{background:#304FFE;color:white}
+.container{max-width:900px;margin:20px auto;padding:0 15px}
+.box{display:none;background:white;padding:25px;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.box.active{display:block}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:15px;margin-top:20px}
+.home-card{padding:20px;border-radius:16px;color:white;cursor:pointer;min-height:110px}
+.home-card:hover{transform:translateY(-3px)}
+.c1{background:linear-gradient(135deg,#304FFE,#7C4DFF)} .c2{background:linear-gradient(135deg,#00BFA5,#00E5FF)} .c3{background:linear-gradient(135deg,#FF6D00,#FF9100)} .c4{background:linear-gradient(135deg,#E91E63,#9C27B0)} .c5{background:linear-gradient(135deg,#263238,#455A64)}.c6{background:linear-gradient(135deg,#00BFA5,#455A64)}
+.row{display:flex;gap:10px} .row>div{flex:1} select{width:100%;padding:10px;border-radius:8px;border:1px solid #ccc} label{font-size:11px;font-weight:700}
+.btn{padding:12px 18px;background:#304FFE;color:white;border:none;border-radius:8px;font-weight:700;cursor:pointer}
+.column{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-top:12px}
+.card{background:#f9fafb;border:1px solid #e5e7eb;border-radius:14px;padding:18px 8px;text-align:center;font-weight:700;font-size:13px;min-height:60px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-direction:column}
+.card:hover{background:#304FFE;color:white} .card.active{background:#0b4d2e;color:#fff}
+table{width:100%;border-collapse:collapse;margin-top:15px} th,td{padding:10px;border-bottom:1px solid #eee;font-size:13px;text-align:left;vertical-align:top}
+/* TIMETABLE - INI YANG LU MAU: BOX KECIL KIRI, DETAIL KANAN ATAS */
+.tt-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:14px;width:100%}
+.tt-left{display:grid;grid-template-columns:repeat(10, 1fr);gap:6px;width:100%;min-width:0;flex-shrink:1}
+.tt-left .card{height:32px;min-height:0;padding:6px 2px;font-size:11px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+#detailBox{flex:1;min-width:0;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden}
+#detailJudul{display:block;padding:14px 18px;font-size:15px;font-weight:900;background:#f8fafc;border-bottom:2px solid #ff6a00}
+#detailIsi table td:first-child{width:150px;min-width:150px;font-weight:800;background:#f9fafb;color:#0b4d2e}
+.status{margin-top:10px;font-size:12px}
+</style></head><body>
+<div class="top">BON_BON IA APPLICATION</div>
+<div class="header"><div class="nav"><button id="b-home" class="active" onclick="openPage('home')">HOME</button><button 
+  id="b-caat" onclick="openPage('caat')">CAAT</button><button 
+  id="b-timetable" onclick="openPage('timetable')">TIMETABLE</button><button 
+  id="b-peraturan" onclick="openPage('peraturan')">PERATURAN</button><button 
+  id="b-report" onclick="openPage('report')">REPORT</button><button 
+  id="b-risk" onclick="openPage('risk')">RISK</button><button 
+  id="b-report" onclick="openPage('report')">REPORT</button><button 
+  id="b-Followup" onclick="openPage('Followup')">AUDIT FOLLOWUP</button>
+</div></div>
+
+<div class="container">
+<div id="home" class="box active"><div class="home-grid">
+<div class="home-card c1" onclick="openPage('caat')"><h3>CAAT</h3></div>
+<div class="home-card c2" onclick="openPage('timetable')"><h3>Timetable</h3><small>Objective, Assertion, Exception Criteria,<br>Data required</small></div>
+<div class="home-card c3" onclick="openPage('peraturan')"><h3>Peraturan Perusahaan</h3><small>SOP, MI, WI, PP, POJK</small></div>
+<div class="home-card c4" onclick="openPage('report')"><h3>REPORT</h3><small>Bisnis Proses, Misconduct, Summary Findings,<br>Dashboard Audit</small></div>
+<div class="home-card c5" onclick="openPage('risk')"><h3>RISK REGISTER</h3><small>Risk Register,<br>Mitigasi Risiko</small></div>
+<div class="home-card c6" onclick="openPage('Followup')"><h3>AUDIT FOLLOWUP</h3><small>Audit Followup,</small></div>
+</div></div>
+
+<div id="caat" class="box">
+<!-- VERSI B - GANTI UPLOAD JADI API -->
+<input type="text" id="apiUrl" value="https://script.google.com/macros/s/AKfycbyuvPWy4fUlBLGR-eAOEewyHV5K-O0jm0v9YJpaqg4QgoXoGZI3OA94w981AiG5FqXHXg/exec" style="width:100%;padding:10px;border-radius:10px;border:1px solid #e2e8f0">
+<button onclick="saveApi()" style="padding:10px 16px;border-radius:10px;background:#0f172a;color:#fff;font-weight:800;border:none;margin-top:8px;cursor:pointer">CONNECT & LOAD DATABASE</button>
+<div id="status" class="status"></div>
+<script>
+function saveApi(){
+  var input = document.getElementById('apiUrl');
+  var st = document.getElementById('status');
+  var url = input ? input.value.trim() : '';
+  if(!url){ if(st) st.innerHTML = 'Paste link dulu bro!'; return; }
+  localStorage.setItem('apiUrl', url);
+  if(st) st.innerHTML = 'Lagi ngambil data...';
+  fetch(url).then(r => r.text()).then(t => {
+    if(st) st.innerHTML = 'KE-SAMBUNG! Data mentah: <br><pre style="white-space:pre-wrap;background:#fff;color:#000;padding:8px;border-radius:8px;max-height:200px;overflow:auto">' + t.slice(0,2000) + '</pre>';
+    try{
+      var data = JSON.parse(t);
+      console.log('DATA:', data);
+      // Isi dropdown PERIODE dari kolom pertama data (skip header)
+      var dari = document.getElementById('dari');
+      var sampai = document.getElementById('sampai');
+      if(dari && sampai && Array.isArray(data) && data.length > 1){
+        var opts = '<option value="">- Pilih Periode -</option>';
+        for(var i=1; i<data.length; i++){
+          var v = data[i][0];
+          if(v) opts += '<option value="'+v+'">'+v+'</option>';
+        }
+        dari.innerHTML = opts;
+        sampai.innerHTML = opts;
+        if(st) st.innerHTML += '<br><br><b>BERHASIL BRO! Periode udah keisi ' + (data.length-1) + ' baris!</b>';
+      }
+    }catch(e){
+      if(st) st.innerHTML += '<br><br><b>NOTE:</b> Datanya bukan JSON, cek Apps Script lu masih error apa engga';
+    }
+  }).catch(e => { if(st) st.innerHTML = 'GAGAL: ' + e.message; });
+}
+</script>
+<div style="margin-top:18px;padding:12px;border:1px solid #eee;border-radius:12px;background:#fcfcff">
+<b style="font-size:12px">KODE CABANG</b><div class="row"><div><label>2W</label><select id="kode2w"><option value="">- Pilih Kode 2W -</option><option value="1001">1001</option><option value="1004">1004</option></select></div><div><label>4W</label><select id="kode4w"><option value="">- Pilih Kode 4W -</option><option value="1501">1501</option><option value="1511">1511</option></select></div></div>
+</div>
+<div style="margin-top:12px;padding:12px;border:1px solid #eee;border-radius:12px;background:#fcfcff">
+<b style="font-size:12px">2. PERIODE DATA</b><div class="row"><div><label>PERIODE DARI</label><select id="dari"><option>- Upload dulu -</option></select></div><div><label>PERIODE SAMPAI</label><select id="sampai"><option>- Upload dulu -</option></select></div></div>
+<small style="color:#888">Contoh: 01012005 s/d 31082026 = 01 Jan 2005-31 Agustus 2026 (dari AGRMNT_)</small>
+</div>
+<div style="margin-top:14px"><b style="font-size:12px">PILIH KODE CAAT</b><div class="column">
+<div class="card" onclick="downloadData('TA-1')"><b>TA-1</b></div>
+<div class="card" onclick="downloadData('TA-2')"><b>TA-2</b></div>
+<div class="card" onclick="downloadData('TA-3')"><b>TA-3</b></div>
+<div class="card" onclick="downloadData('TA-4')"><b>TA-4</b></div>
+<div class="card" onclick="downloadData('TA-5')"><b>TA-5</b></div>
+<div class="card" onclick="downloadData('TA-6')"><b>TA-6</b></div>
+<div class="card" onclick="downloadData('TA-7')"><b>TA-7</b></div>
+<div class="card" onclick="downloadData('TA-8')"><b>TA-8</b></div>
+<div class="card" onclick="downloadData('TA-9')"><b>TA-9</b></div>
+<div class="card" onclick="downloadData('TA-10')"><b>TA-10</b></div>
+<div class="card" onclick="downloadData('TA-11')"><b>TA-11</b></div>
+<div class="card" onclick="downloadData('TB-2')"><b>TB-2</b></div>
+<div class="card" onclick="downloadData('TC-1')"><b>TC-1</b></div>
+<div class="card" onclick="downloadData('TD-1')"><b>TD-1</b></div>
+<div class="card" onclick="downloadData('TD-2')"><b>TD-2</b></div>
+<div class="card" onclick="downloadData('TD-3')"><b>TD-3</b></div>
+<div class="card" onclick="downloadData('TD-4')"><b>TD-4</b></div>
+<div class="card" onclick="downloadData('TD-5')"><b>TD-5</b></div>
+<div class="card" onclick="downloadData('TD-6')"><b>TD-6</b></div>
+<div class="card" onclick="downloadData('TD-7')"><b>TD-7</b></div>
+<div class="card" onclick="downloadData('TE-1')"><b>TE-1</b></div>
+<div class="card" onclick="downloadData('TE-2')"><b>TE-2</b></div>
+<div class="card" onclick="downloadData('TE-3')"><b>TE-3</b></div>
+<div class="card" onclick="downloadData('TE-4')"><b>TE-4</b></div>
+<div class="card" onclick="downloadData('TE-5')"><b>TE-5</b></div>
+<div class="card" onclick="downloadData('TF-1')"><b>TF-1</b></div>
+<div class="card" onclick="downloadData('TF-2')"><b>TF-2</b></div>
+<div class="card" onclick="downloadData('TF-3')"><b>TF-3</b></div>
+<div class="card" onclick="downloadData('TF-4')"><b>TF-4</b></div>
+<div class="card" onclick="downloadData('TH-1')"><b>TH-1</b></div>
+<div class="card" onclick="downloadData('SO-Kas Angsuran')"><b>SO-Kas Angsuran</b></div>
+<div class="card" onclick="downloadData('SO-Other Cash')"><b>SO-Other Cash</b></div>
+<div class="card" onclick="downloadData('SO-BPKB')"><b>SO-BPKB</b></div>
+<div class="card" onclick="downloadData('SO-ADP')"><b>SO-ADP</b></div>
+<div class="card" onclick="downloadData('SO-SP BPKB')"><b>SO-SP BPKB</b></div>
+<div class="card" onclick="downloadData('SO-Tanda Terima')"><b>SO-Tanda Terima</b></div>
+<div class="card" onclick="downloadData('SO-Building')"><b>SO-Building</b></div>
+</div></div></div>
+
+<div id="timetable" class="box">
+<h3 style="color:#00BFA5;margin:0">BON_BON - TIME TABLE</h3>
+<div class="tt-wrap">
+<div class="tt-left">
+<div class="card" onclick="showTimetable(event,'TA-1')"><b>TA-1</b></div>
+<div class="card" onclick="showTimetable(event,'TA-2')"><b>TA-2</b></div>
+<div class="card" onclick="showTimetable(event,'TA-3')"><b>TA-3</b></div>
+<div class="card" onclick="showTimetable(event,'TA-4')"><b>TA-4</b></div>
+<div class="card" onclick="showTimetable(event,'TA-5')"><b>TA-5</b></div>
+<div class="card" onclick="showTimetable(event,'TA-6')"><b>TA-6</b></div>
+<div class="card" onclick="showTimetable(event,'TA-7')"><b>TA-7</b></div>
+<div class="card" onclick="showTimetable(event,'TA-8')"><b>TA-8</b></div>
+<div class="card" onclick="showTimetable(event,'TA-9')"><b>TA-9</b></div>
+<div class="card" onclick="showTimetable(event,'TA-10')"><b>TA-10</b></div>
+<div class="card" onclick="showTimetable(event,'TA-11')"><b>TA-11</b></div>
+<div class="card" onclick="showTimetable(event,'TB-2')"><b>TB-2</b></div>
+<div class="card" onclick="showTimetable(event,'TC-1')"><b>TC-1</b></div>
+<div class="card" onclick="showTimetable(event,'TD-1')"><b>TD-1</b></div>
+<div class="card" onclick="showTimetable(event,'TD-2')"><b>TD-2</b></div>
+<div class="card" onclick="showTimetable(event,'TD-3')"><b>TD-3</b></div>
+<div class="card" onclick="showTimetable(event,'TD-4')"><b>TD-4</b></div>
+<div class="card" onclick="showTimetable(event,'TD-5')"><b>TD-5</b></div>
+<div class="card" onclick="showTimetable(event,'TD-6')"><b>TD-6</b></div>
+<div class="card" onclick="showTimetable(event,'TD-7')"><b>TD-7</b></div>
+<div class="card" onclick="showTimetable(event,'TE-1')"><b>TE-1</b></div>
+<div class="card" onclick="showTimetable(event,'TE-2')"><b>TE-2</b></div>
+<div class="card" onclick="showTimetable(event,'TE-3')"><b>TE-3</b></div>
+<div class="card" onclick="showTimetable(event,'TE-4')"><b>TE-4</b></div>
+<div class="card" onclick="showTimetable(event,'TE-5')"><b>TE-5</b></div>
+<div class="card" onclick="showTimetable(event,'TF-1')"><b>TF-1</b></div>
+<div class="card" onclick="showTimetable(event,'TF-2')"><b>TF-2</b></div>
+<div class="card" onclick="showTimetable(event,'TF-3')"><b>TF-3</b></div>
+<div class="card" onclick="showTimetable(event,'TF-4')"><b>TF-4</b></div>
+<div class="card" onclick="showTimetable(event,'TH-1')"><b>TH-1</b></div>
+<div class="card" onclick="showTimetable(event,'SO-Kas Angsuran')"><b>SO-Kas Angsuran</b></div>
+<div class="card" onclick="showTimetable(event,'SO-Other Cash')"><b>SO-Other Cash</b></div>
+<div class="card" onclick="showTimetable(event,'SO-BPKB')"><b>SO-BPKB</b></div>
+<div class="card" onclick="showTimetable(event,'SO-ADP')"><b>SO-ADP</b></div>
+<div class="card" onclick="showTimetable(event,'SO-SP BPKB')"><b>SO-SP BPKB</b></div>
+<div class="card" onclick="showTimetable(event,'SO-Tanda Terima')"><b>SO-Tanda Terima</b></div>
+<div class="card" onclick="showTimetable(event,'SO-Building')"><b>SO-Building</b></div>
+</div>
+<div id="detailBox"><b id="detailJudul">TA-1 - Nama Nasabah VS Nama BPKB</b><div id="detailIsi"></div></div>
+</div></div>
+
+<div id="peraturan" class="box">
+<h3 style="color:#FF6D00;margin:0">BON_BON - PERATURAN</h3><p style="font-size:12px;color:#666">PILIH PERATURAN</p>
+<div class="column"><div class="card" onclick="showPeraturan('SOP')"><b>SOP</b></div><div class="card" onclick="showPeraturan('MI')"><b>MI</b></div><div class="card" onclick="showPeraturan('WI')"><b>WI</b></div><div class="card" onclick="showPeraturan('PP')"><b>PP</b></div><div class="card" onclick="showPeraturan('POJK')"><b>POJK</b></div></div>
+<div id="peraturan-hasil" style="margin-top:14px;font-size:13px"></div></div>
+
+<div id="report" class="box">
+<h3 style="color:#E91E63;margin:0">BON_BON - REPORT</h3><p style="font-size:12px;color:#666">PILIH REPORT</p>
+<div class="column"><div class="card" onclick="showReport('Business Proses')"><b>Business Proses</b></div><div class="card" onclick="showReport('Misconduct')"><b>Misconduct</b></div><div class="card" onclick="showReport('Summary Findings')"><b>Summary Findings</b></div></div>
+<div id="report-hasil" style="margin-top:14px;font-size:13px"></div></div>
+
+<div id="risk" class="box"><h3>RISK REGISTER</h3><p style="font-size:12px;color:#666">Risk Register, Mitigasi Risiko - isi di sini bro</p></div>
+
+</div>
+<script>
+// ===== NAV - DIPERBAIKI: GAK ERROR KALAU TOMBOL GAK ADA =====
+function openPage(p){ try{ document.querySelectorAll('.box').forEach(function(b){b.classList.remove('active')}); document.querySelectorAll('.nav button').forEach(function(b){b.classList.remove('active')}); var el=document.getElementById(p); if(el) el.classList.add('active'); var btn=document.getElementById('b-'+p); if(btn) btn.classList.add('active'); }catch(e){console.log(e)} }
+// ===== PERATURAN & REPORT - DIPERBAIKI: ONCLICK TADI SYNTAX ERROR =====
+function showPeraturan(k){ document.getElementById('peraturan-hasil').innerHTML='<b>'+k+'</b> - Detail '+k+' : Standar Operational Procedure / Memo Internal / Work Instruction / Peraturan Perusahaan / POJK - isi file di sini'; }
+function showReport(k){ document.getElementById('report-hasil').innerHTML='<b>'+k+'</b> - Detail Report '+k; }
+// ===== TIMETABLE - DATA ASLI LU, GAK GW UBAH =====
+var dataTimetable={
+'TA-1':{judul:'TA-1 - Nama Nasabah VS Nama BPKB',Business:'All Wheel',Objective:'1. Memastikan bahwa pemakai unit benar nasabah bukan atas nama yang tidak memiliki hubungan keluarga, 2. Memastikan bahwa nama dan alamat BPKB di sistem sesuai dengan KTP',Assertion:'A.Existence / Occurrence, E.Valuation','Exception Criteria':'Nama & alamat KTP nasabah dgn BPKB berbeda (nama BPKB tidak ada dalam KK) Periode data','Data Required':'SFI IA Aplication (TA-1) & Delequency 3 bulan terakhir'},
+'TA-2':{judul:'TA-2 - Kapasitas DSR VS OD dan FID',Business:'All Wheel',Objective:'1. Memastikan aplikasi yang menyimpang ketentuan DSR-nya telah disetujui sesuai dengan regulasi, 2. Memastikan kapasitas nasabah mencukupi untuk membayar angsuran (kualitas kredit), 3. Memastikan kualitas kinerja CMO, 4. Memastikan semua aplikasi diajukan dengan dokumen persyaratan kredit yang lengkap dan sesuai dengan standar regulasi',Assertion:'A. Existence / Occurrence, B. Completeness, E. Valuation','Exception Criteria':'1. 3 CMO penyumbang F12 L14 terbesar vs Volume / Percentage, 2. Nasabah <= angsuran 12 dengan kriteria: - TDP antara 25% - 27,5% dan DSR RAK >40%, - TDP <27,5% dan DSR RAK >60%, - OD > 0','Data Required':'SFI IA Aplication (TA-2), Delequency 3 bulan terakhir'},
+'TA-3':{judul:'TA-3 - Double Customer ID and OD',Business:'All Wheel',Objective:'Memastikan kapasitas nasabah mencukupi untuk membayar angsuran (kualitas kredit)',Assertion:'E. Valuation','Exception Criteria':'Nasabah dengan pengajuan kredit lebih dari 1 dengan kondisi OD salah satu nomor kontrak OD atau keduanya OD (salah satu masuk periode data)','Data Required':'SFI IA Aplication (TA-3), Delequency 3 bulan terakhir'},
+'TA-4':{judul:'TA-4 - Customer Reject & Blacklist',Business:'All Wheel',Objective:'1. Memastikan persetujuan aplikasi nasabah cancel / reject diproses tanpa ada modifikasi data dari aplikasi sebelumnya, 2.Memastikan aplikasi Cust Blacklist (Reposses dan WO) tidak dilakukan proses PPD, 3. Memastikan aplikasi customer negative list diproses sesuai dengan regulasi',Assertion:'B. Completeness, E. Valuation','Exception Criteria':'1. Persetujuan aplikasi nasabah reject diproses dengan modifikasi data / dokumen dari aplikasi sebelumnya, 2. Cust Blacklist (Reposses dan WO) dilakukan PPD kembali, 3. Customer negative list dilakukan PPD tidak sesuai dengan ketentuan regulasi','Data Required':'SFI IA Aplication (TA-4), Delequency 3 bulan terakhir'},
+'TA-5':{judul:'TA-5 - Incentive Dealer',Business:'All Wheel',Objective:'Memastikan pembayaran insentif dealer kepada PIC dealer yang berhak menerima',Assertion:'A. Existence / Occurrence','Exception Criteria':'PIC Penerima Refund tidak sesuai yang seharusnya minimum terdapat PIC Sales, Sales Head, dan BM.','Data Required':'SFI IA Aplication (TA-5), Delequency 3 bulan terakhir'},
+'TA-6':{judul:'TA-6 - No Handphone VS Nama Nasabah',Business:'All Wheel',Objective:'1. Memastikan No Handphone nasabah asli / valid (tidak palsu), 2. Memastikan konfirmasi order / customer consent terkirim ke nasabah',Assertion:'A. Existence / Occurrence','Exception Criteria':'1. No Handphone sama namun digunakan oleh beda nasabah dan bukan merupakan pasangan / penjamin nasabah, salah satu masuk periode data dan Aktif, 2. No Handphone yang diinput pada konfirmasi order oleh MH berbeda dengan yang diinput pada sistem confins.','Data Required':'SFI IA Aplication (TA-6), Delequency 3 bulan terakhir'},
+'TA-7':{judul:'TA-7 - Beda nasabah pada alamat yang sama dengan status AR OD',Business:'All Wheel',Objective:'1. Memastikan area persetujuan kredit tidak berada dalam wilayah blacklist, 2. Memastikan pengajuan kredit benar diajukan oleh nasabah',Assertion:'E. Valuation','Exception Criteria':'1. Alamat sama dengan nasabah yg berbeda dengan kondisi salah satunya overdue atau keduanya overdue atau salah satu masuk periode data dengan kondisi overdue, 2. Nasabah atau keluarga nasabah dengan pengajuan tanpa mekanisme addtional order/ repeat order.','Data Required':'SFI IA Aplication (TA-7), Delequency 3 bulan terakhir'},
+'TA-8':{judul:'TA-8 - Percentage TDP',Business:'All Wheel',Objective:'Memastikan kebenaran pengajuan kredit dengan percentage TDP besar',Assertion:'B. Completeness, E. Valuation','Exception Criteria':'Pengajuan kredit dengan TDP >80%','Data Required':'SFI IA Aplication (TA-8) & Delequency 3 bulan terakhir'},
+'TA-9':{judul:'TA-9 - Aplikasi Lease Back Internal dan Eksternal',Business:'All Wheel',Objective:'Memastikan bahwa nasabah benar mengajukan kredit dan bukan peminjaman dana tunai',Assertion:'B. Completeness, E. Valuation','Exception Criteria':'1. Noka Nosin (NEW) yang muncul lebih dari 2, 2. Nama BPKB sama dengan nama nasabah atau nama keluarga ','Data Required':'SFI IA Aplication (TA-9), Delequency 3 bulan terakhir'},
+'TA-10':{judul:'TA-10 - NPWP Sama VS Nasabah Beda',Business:'All Wheel',Objective:'1. Memastikan nomor NPWP nasabah yang di input ke sistem sesuai dengan fisiknya, 2. Nomor NPWP yang di input di sistem lebih dari 1 untuk beda nasabah',Assertion:'A. Existence / Occurrence, B. Completeness','Exception Criteria':'Nomor NPWP yang dilampirkan bukan milik nasabah','Data Required':'SFI IA Aplication (TA-10), Delequency 3 bulan terakhir'},
+'TA-11':{judul:'TA-11 - Email Sama vs Nasabah Beda',Business:'All Wheel',Objective:'Memastikan e-mail yang tercantum di sistem merupakan e-mail milik nasabah',Assertion:'A. Existence / Occurrence, B. Completeness','Exception Criteria':'Email sama namun digunakan oleh beda nasabah dan bukan merupakan pasangan / penjamin nasabah, salah satu masuk periode data dan Aktif','Data Required':'SFI IA Aplication (TA-11), Delequency 3 bulan terakhir'},
+'TB-2':{judul:'TB-1 - Vouching expense',Business:'All Wheel',Objective:'Memastikan biaya - biaya yang timbul sesuai dengan peruntukan, disetujui oleh pejabat yang berwenang, dan dilakukan pencatatan dengan benar)',Assertion:'A. Existence / Occurrence, B. Completeness, C. Rights & Obligations, D. Allocation, E. Valuation','Exception Criteria':'Biaya Promosi, Other Expense, Representasi dan Entertaint, SPD, biaya peralatan kantor dengan frekuensi sering terjadi dengan nilai nominal yang material','Data Required':'SFI IA Aplication (TB-1)'},
+'TC-1':{judul:'TC-1 - Over Kredit (nasabah lama) VS PPD',Business:'All Wheel',Objective:'1. Adanya nasabah over kredit yang diapprove (diPPD-kan) kembali, 2. Pengajuan over kredit dibebankan biaya administrasi',Assertion:'C. Rights & Obligations, E. Valuation','Exception Criteria':'1. Nama nasabah lama (list Over Credit) yang di PPDkan, 2. Pengajuan over kredit tanpa dibebankan biaya administrasi','Data Required':'SFI IA Aplication (TC-1), Delequency 3 bulan terakhir'},
+'TD-1':{judul:'TD-1 - Tgl Bayar VS Tgl Collect',Business:'All Wheel',Objective:'Memastikan tidak ada uang angsuran yang tertahan atau tidak dibayarkan langsung',Assertion:'A. Existence / Occurrence, B. Completeness, E. Valuation','Exception Criteria':'1. Selisih tgl collect dgn tgl input (tgl bayar) > 1 hari yang tidak disetorkan, 2. All Payment/ WOP','Data Required':'SFI IA Aplication (TD-1), Delequency 3 bulan terakhir'},
+'TD-2':{judul:'TD-2 - Tgl Due Date VS Tgl Collect',Business:'All Wheel',Objective:'Memastikan tidak adanya lapping angsuran',Assertion:'A. Existence / Occurrence, B. Completeness, E. Valuation','Exception Criteria':'1. Due date sekitar awal bulan tapi tgl collect di akhir bulan dan, 2. Pembayaran tersebut dilakukan 2 kali atau lebih dalam satu bulan dengan tipe All WOP','Data Required':'SFI IA Aplication (TD-2) & Delequency 3 bulan terakhir'},
+'TD-3':{judul:'TD-3 - Geotagging Kunjungan sama vs Nasabah beda',Business:'All Wheel',Objective:'1. Memastikan penginputan penugasan dan hasil kunjungan petugas tagih dilakukan sesuai dengan titik geotagging nasabah, 2. Memastikan Hasil Kunjungan Dilakukan Kontrol dan Monitor oleh Head Collection dan BM, 3. Memastikan hasil foto sesuai dengan kunjungan petugas tagih',Assertion:'A. Existence / Occurrence, E. Valuation','Exception Criteria':'1. Petugas tagih tidak melakukan kunjungan sesuai lokasi nasabah, 2. Section Head tidak kontrol hasil kunjungan','Data Required':'SFI IA Aplication (TD-3), Delequency 3 bulan terakhir'},
+'TD-4':{judul:'TD-4 - Trend AR',Business:'All Wheel',Objective:'Memastikan tidak ada lapping angsuran oleh petugas penerima angsuran',Assertion:'A. Existence / Occurrence, B. Completeness, E. Valuation','Exception Criteria':'1. Payment type "online payment" sebagai trend tetapi terdapat payment type "WInpay", 2. Nasabah yg pernah memberikan deposit (kapasitas cukup mampu untuk pembayaran), dan selanjutnya current (tidak pernah ada deposit)., 3. Penurunan OD yang cukup drastis, kemudian trend AR OD (current), 4. Nasabah OD di atas 60 / 90 hari dengan payment type KAS, 5. OD 31-180 ditangani oleh eksternal','Data Required':'SFI IA Aplication (TD-4), Delequency 3 bulan terakhir'},
+'TD-5':{judul:'TD-5 - Delequency (Coll Mon) vs Pembayaran (dibulan Delequency)',Business:'All Wheel',Objective:'Memastikan bahwa proses follow up sesuai dengan kondisi dilapangan',Assertion:'A. Existence / Occurrence, B. Completeness, E. Valuation','Exception Criteria':'Nasabah dengan kriteria kunjungan yang seharusnya tidak ada pembayaran, tetapi ada pembayaran di bulan berjalan (Unit dan atau Nasabah Raib tetapi bayar; Unit Sudah ditarik tetapi ada pembayaran ( All Payment).','Data Required':'SFI IA Aplication (TD-5), Delequency 3 bulan terakhir'},
+'TD-6':{judul:'TD-6 - Penugasan/ Kunjungan vs Pembayaran',Business:'All Wheel',Objective:'1. Memastikan aktivitas penagihan angsuran oleh petugas tagih sudah menggunakan mobile collection, 2. Tgl value date pada system CONFINS sesuai dengan tgl kunjungan petugas tagih, 3. Memastikan seluruh PIC sudah diberikan peungasan setiap harinya',Assertion:'A. Existence / Occurrence, E. Valuation','Exception Criteria':'- Petugas tagih tidak melakukan kunjungan dengan MobColl, - Section Head tidak memberikan penugasan, - Delequency tidak diinput, - Hasil kunjungan tidak terekam','Data Required':'SFI IA Aplication (TD-6), Delequency 3 bulan terakhir'},
+'TD-7':{judul:'TD-7 - Online Payment vs Rekening Nasabah',Business:'All Wheel',Objective:'Memastikan bahwa pembayaran angsuran dilakukan oleh nasabah',Assertion:'A. Existence / Occurrence, E. Valuation','Exception Criteria':'WOP Angsuran beda dengan rekening nasabah','Data Required':'SFI IA Aplication (TD-7), Delequency 3 bulan terakhir'},
+'TE-1':{judul:'TE-1 - Biaya Tarik vs Analisa Tarikan',Business:'All Wheel',Objective:'Memastikan bahwa biaya tarik & tebus yang ada sesuai dengan peruntukannya/ tidak ada biaya tarik & tebus fiktif',Assertion:'A. Existence / Occurrence, B. Completeness, C. Rights & Obligations, D. Allocation, E. Valuation','Exception Criteria':'1. Biaya tarik dgn kronologis yg meragukan (dibandingkan dengan trend AR + Collection Monitoring 3 bulan sebelumnya), 2. Account yang ditarik dgn OD < 90, tetapi tanggal tarik (BASTK/ SKMBJ) dengan tanggal BAPK sama, 3. Account OD > 90 ditarik oleh internal yang diajukan biaya tarik eksternal','Data Required':'SFI IA Aplication (TE-1), Delequency 3 bulan terakhir'},
+'TE-2':{judul:'TE-2 - Harga Jual VS PEHM or PPADP',Business:'All Wheel',Objective:'Memastikan ADP terjual diatas atau sama dengan harga PEHM atau PPADP',Assertion:'B. Completeness, E. Valuation','Exception Criteria':'Unit terjual dgn harga < PEHM / PPADP','Data Required':'SFI IA Aplication (TE-2) & Delequency 3 bulan terakhir'},
+'TE-3':{judul:'TE-3 - PEHM tanpa STNK',Business:'All Wheel',Objective:'1. Memastikan kelengkapan STNK pada saat unit ditarik sampai dengan terjual adalah sama., 2. Memastikan tidak adanya selisih harga jual ADP yang berhubungan dengan kelengkapan STNK, 3 Memastikan proses penjualan ADP lelang tertutup sesuai dengan regulasi',Assertion:'A. Existence / Occurrence, B. Completeness, C. Rights & Obligations, D. Allocation, E. Valuation','Exception Criteria':'1. Trend/pola yg bidder dan petugas tariknya sering muncul., 2. Status STNK Tidak Ada (TA), 3. Lelang tertutup','Data Required':'SFI IA Aplication (TE-3), Delequency 3 bulan terakhir'},
+'TE-4':{judul:'TE-4 - Latest Payment VS Tgl Tarik',Business:'All Wheel',Objective:'Memastikan bahwa proses follow up sesuai dengan kondisi dilapangan',Assertion:'A. Existence / Occurrence, B. Completeness, E. Valuation','Exception Criteria':'Unit ditarik tetapi ada pembayaran di bulan berjalan dan ada biaya tebus atau tarik','Data Required':'SFI IA Aplication (TE-4), Delequency 3 bulan terakhir'},
+'TE-5':{judul:'TE-5 - Kredit Lancar VS Over Kredit',Business:'All Wheel',Objective:'Memastikan bahwa proses kredit lancar dilakukan sesuai dengan ketentuan dan over kredt dilakukan secara resmi',Assertion:'A. Existence / Occurrence, B. Completeness, E. Valuation','Exception Criteria':'1. Over kredit unit Kredit Lancar tidak dilakukan secara legal, 2. Proses Kredit Lancar dilakukan sebelum adiministrasi diselesaikan','Data Required':'SFI IA Aplication (TE-5), Delequency 3 bulan terakhir'},
+'TF-1':{judul:'TF-1 - BAST BPKB VS Diskon Denda',Business:'All Wheel',Objective:'Memastikan tidak adanya pengajuan diskon denda fiktif dan manipulasi pengajuan nominal diskon denda',Assertion:'A. Existence / Occurrence, B. Completeness, C. Rights & Obligations, E. Valuation, F. Presentation','Exception Criteria':'Nama nasabah berbeda dengan nama pengambil BPKB','Data Required':'SFI IA Aplication (TF-1), Delequency 3 bulan terakhir'},
+'TF-2':{judul:'TF-2 - BAST BPKB VS PELSUS',Business:'All Wheel',Objective:'Memastikan tidak adanya pengajuan pelsus fiktif dan manipulasi pengajuan pelsus',Assertion:'A. Existence / Occurrence, B. Completeness, C. Rights & Obligations, E. Valuation, F. Presentation','Exception Criteria':'1. Pelunasan dengan pembayaran angsuran <5, 2. Pengajuan Pelsus tanpa ada pengeluaran BPKB, 3. Pembayaran pelunasan dengan RR <85% ','Data Required':'SFI IA Aplication (TF-2), Delequency 3 bulan terakhir'},
+'TF-3':{judul:'TF-3 - BAST BPKB vs Penjualan ADP',Business:'All Wheel',Objective:'Memastikan tidak ada BPKB yang dikeluarkan sebelum dilakukan pembayaran atau pelunasan',Assertion:'A. Existence / Occurrence, B. Completeness, C. Rights & Obligations, E. Valuation, F. Presentation','Exception Criteria':'1. BPKB yg dikeluarkan terlebih dahulu sebelum pelunasan (Penjualan ADP), 2. Selisih pengeluaran BPKB > dengan penjualan ADP (LEBIH dari 30 hr), khusus balai lelang >14 hari setelah surat kuasa balai lelang diterbitkan','Data Required':'SFI IA Aplication (TF-3), Delequency 3 bulan terakhir'},
+'TF-4':{judul:'TF-4 - Klaim Asuransi Cair (selisih lebih pencairan / pencairan klaim > pokok hutang)',Business:'All Wheel',Objective:'Memastikan tidak adanya penggelapan uang pencairan asuransi yang harusnya dibayarkan ke nasabah.',Assertion:'A. Existence / Occurrence, B. Completeness, C. Rights & Obligations, E. Valuation, F. Presentation','Exception Criteria':'Pengembalian sisa dana klaim asuransi tanpa disertai bukti  / dengan cara penyerahan secara Tunai kepada Customer.','Data Required':'SFI IA Aplication (TF-4) & Delequency 3 bulan terakhir'},
+'TH-1':{judul:'TH-1 - Setoran Kas Angsuran',Business:'All Wheel',Objective:'1. Memastikan tidak adanya pending / penggelapan setoran kas angsuran nasabah, 2. Memastikan proses penginputan dan penyetoran uang ke bank dilakukan sesuai prosedur',Assertion:'A. Existence / Occurrence, B. Completeness, C. Rights & Obligations, E. Valuation','Exception Criteria':'Selisih Penerimaan kas angsuran dibandingkan dengan bukti setor bank','Data Required':'SFI IA Aplication (TH-1)'},
+'SO-Kas Angsuran':{judul:'SO - Kas Angsuran',Business:'All Wheel',Objective:'Memastikan tidak adanya selisih penerimaan kas angsuran',Assertion:'B. Completeness','Exception Criteria':'Selisih Penerimaan kas angsuran','Data Required':'SFI IA Aplication (SO-Kas Angsuran)'},
+'SO-Other Cash':{judul:'SO - Other Cash',Business:'All Wheel',Objective:'Memastikan tidak adanya selisih dana atau penyalahgunaan pada dana tersebut',Assertion:'A. Existence / Occurrence, B. Completeness, C. Rights & Obligations, E. Valuation','Exception Criteria':'1. Selisih Dana Other Cash , 2. Penyalahgunaan Dana tersebut','Data Required':'(Manual)'},
+'SO-BPKB':{judul:'SO - BPKB',Business:'All Wheel',Objective:'1. Memastikan tidak adanya selisih pada fisik BPKB dengan data yang ada di sistem, 2. Memastikan fisik BPKB ada pada account yang sudah lunas / terminate, 3. Memastikan nomor / fisik BPKB sesuai dengan sistem',Assertion:'B. Completeness','Exception Criteria':'1. Selisih Stok BPKB yang berada di dalam brankas dengan sistem, 2. Nomor & fisik BPKB sesuai dengan yang ada di sistem','Data Required':'SFI IA Aplication (SO-BPKB)'},
+'SO-ADP':{judul:'SO - ADP',Business:'All Wheel',Objective:'1. Memastikan tidak adanya selisih pada fisik dengan data yang ada di sistem, 2. Spare part unit ADP sesuai dengan kondisi BASTK, 3. Memastikan proses kontrol pencatatan / penyimpanan kunci & STNK telah sesuai regulasi',Assertion:'B. Completeness','Exception Criteria':'1. Selisih Unit ADP yang berada di kantor dengan sistem, 2. Perbedaan kelengkapan fisik ADP dengan BASTK, 3. Proses penyimpanan / Pencatatan Kunci & STNK tidak dilakukan sesuai regulasi','Data Required':'SFI IA Aplication (SO-ADP)'},
+'SO-SP BPKB':{judul:'SO - SP BPKB',Business:'All Wheel',Objective:'Memastikan BPKB yang belum diterima cabang telah dilakukan follow up dengan maksimal',Assertion:'B. Completeness','Exception Criteria':'BPKB dengan status TBO lebih dari 30 hari  tidak dilakukan follow up','Data Required':'SFI IA Aplication (SO-SP BPKB)'},
+'SO-Tanda Terima':{judul:'SO - Tanda Terima',Business:'All Wheel',Objective:'1. Memastikan tidak adanya selisih tanda terima, 2. Memastikan proses kontrol terhadap penggunaan tanda terima telah efektif',Assertion:'B. Completeness','Exception Criteria':'1. Selisih kurang tanda terima, 2. Register tanda terima tidak efektif','Data Required':'(Manual)'},
+'SO-Building':{judul:'SO - Building',Business:'All Wheel',Objective:'1. Memastikan dinding, plafon, lantai, serta kelistrikan tidak ada kerusakan dan kebocoran, 2. Memastikan APAR dilakukan kotrol dan tidak expired, 3. Memastikan ruangan server dilakukan kontrol dan monitoring serta tidak ada barang-barang lain selain server',Assertion:'B. Completeness, E. Valuation','Exception Criteria':'1. Kerusakan gedung dan kebocoran plafon, 2. Apar Expired, 3. Ruang server tidak terkunci, AC tidak dingin, ada barang lain selain server','Data Required':'(Manual)'},
+};
+function showTimetable(evt,kode){
+  try{
+    document.querySelectorAll('#timetable .card').forEach(function(c){c.classList.remove('active')});
+    if(evt && evt.currentTarget) evt.currentTarget.classList.add('active');
+    var d=dataTimetable[kode];
+    if(!d){ d={judul:kode+' - Detail Timetable',Business:'All Wheel',Objective:'Objective untuk '+kode+' - isi sesuai SOP',Assertion:'-','Exception Criteria':'Kriteria exception untuk '+kode,'Data Required':'Kolom yang dibutuhkan untuk '+kode}; }
+    document.getElementById('detailJudul').innerText=d.judul;
+    document.getElementById('detailIsi').innerHTML='<table><tr><td>BUSINESS</td><td>'+d.Business+'</td></tr><tr><td>OBJECTIVE</td><td>'+d.Objective+'</td></tr><tr><td>ASSERTION</td><td>'+d.Assertion+'</td></tr><tr><td>EXCEPTION CRITERIA</td><td style="color:red;font-weight:800">'+d['Exception Criteria']+'</td></tr><tr><td>DATA REQUIRED</td><td><b>'+d['Data Required']+'</b></td></tr></table>';
+  }catch(e){console.log('TIMETABLE error',e)}
+}
+// ===== CAAT - DIPERBAIKI: NAMA FUNGSI DISAMAIN, ID JENIS DITAMBAHIN =====
+try{ document.getElementById('lib').innerText = (typeof XLSX!=='undefined') ? '✓ Library konek - siap upload' : '✗ Gagal - cek internet / xlsx library'; }catch(e){}
+var DATA=[], COL_AGRMNT="", COL_CABANG="";
+var _fi = document.getElementById('fileInput'); if(_fi) _fi.addEventListener('change', function(e){
+  try{
+    var r=new FileReader();
+    r.onload=function(ev){
+      var wb=XLSX.read(ev.target.result,{type:'binary'});
+      var json=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+      COL_AGRMNT=Object.keys(json[0]).find(function(k){return k.toUpperCase().includes('AGRMNT')})||Object.keys(json[0])[0];
+      COL_CABANG=Object.keys(json[0]).find(function(k){return k.toUpperCase().includes('CABANG')||k.toUpperCase().includes('BRANCH')})||Object.keys(json[0])[0];
+      json.forEach(function(o){ var d=new Date(o[COL_AGRMNT]); o.PERIODE=!isNaN(d)? (''+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')):''; });
+      DATA=json;
+      var list=[...new Set(json.map(function(o){return o.PERIODE}).filter(Boolean))].sort();
+      var d1=document.getElementById('dari'), d2=document.getElementById('sampai'); d1.innerHTML=""; d2.innerHTML="";
+      list.forEach(function(p){ var a=document.createElement('option'); a.value=p; a.textContent=p; var b=document.createElement('option'); b.value=p; b.textContent=p; d1.appendChild(a); d2.appendChild(b); });
+      if(list.length){ d1.value=list[0]; d2.value=list[list.length-1]; }
+      document.getElementById('status').innerText='✓ Loaded '+json.length+' baris | Periode: '+list[0]+' s/d '+list[list.length-1]+' | Kolom: '+COL_AGRMNT+' & '+COL_CABANG;
+      updateKode();
+    };
+    r.readAsBinaryString(e.target.files[0]);
+  }catch(err){ alert('Gagal baca file: '+err.message); }
+});
+var elJenis = document.getElementById('jenis');if(elJenis){ elJenis.addEventListener('change', updateKode); }
+function updateKode(){
+  var j=document.getElementById('jenis').value, sel=document.getElementById('kode');
+  sel.innerHTML='<option value="ALL">ALL - Semua '+(j||'')+'</option>'; if(!j) return;
+  var s=(j=='4W')?1501:1001, e=(j=='4W')?1560:1060;
+  for(var i=s;i<=e;i++){ var o=document.createElement('option'); o.value=i; o.textContent=i; sel.appendChild(o); }
+}
+function downloadData(ta){ downloadCAAT(ta); }
+function downloadCAAT(ta){
+  if(!DATA.length){ alert('Upload database dulu bro!'); return; }
+  var j=document.getElementById('jenis').value, k=document.getElementById('kode').value, dari=document.getElementById('dari').value, sampai=document.getElementById('sampai').value;
+  if(!j){ alert('Pilih Jenis Cabang dulu bro!'); return; }
+  var filt=DATA.filter(function(o){ return o.PERIODE>=dari && o.PERIODE<=sampai; });
+  if(k!=='ALL') filt=filt.filter(function(o){ return String(o[COL_CABANG])==k; });
+  else { var s=(j=='4W')?1501:1001, e=(j=='4W')?1560:1060; filt=filt.filter(function(o){ var n=parseInt(o[COL_CABANG]); return n>=s&&n<=e; }); }
+  if(!filt.length){ alert('Data kosong bro!'); return; }
+  var out=filt.map(function(o){ var n={POPULASI:'P'}; Object.assign(n,o); return n; });
+  var ws=XLSX.utils.json_to_sheet(out); var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,ta);
+  XLSX.writeFile(wb,'BON_BON_'+ta+'_'+j+'_'+k+'_'+dari+'-'+sampai+'.xlsx');
+}
+showTimetable({currentTarget:document.querySelector('#timetable .card')},'TA-1');
+</script>
+<style>
+  <script>
+</style></body></html>

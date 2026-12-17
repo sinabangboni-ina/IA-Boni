@@ -33,8 +33,16 @@ function checkLogin(){
     document.getElementById('loginError').style.display = 'block';
   }
 }
+function openPage(id){
+  document.querySelectorAll('.box').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  let el = document.getElementById('page-'+id);
+  if(el) el.classList.add('active');
+  let btn = document.getElementById('b-'+id);
+  if(btn) btn.classList.add('active');
+}
 </script>
-</style>
+<style>
 .top{background:#0b4d2e;color:#fff;text-align:center;padding:8px;font-weight:800;border-radius:0 0 18px 18px;max-width:520px;margin:0 auto}
 .layout{display:grid;grid-template-columns:120px 1fr;gap:14px;padding:14px;max-width:1450px;margin:0 auto}
 .sidebar{background:#0b4d2e;border-radius:28px;padding:14px 10px;display:flex;flex-direction:column;gap:10px;align-items:center;color:#fff}
@@ -57,7 +65,6 @@ function checkLogin(){
 .card{background:#f9fafb;border:1px solid #e5e7eb;border-radius:14px;padding:18px 8px;text-align:center;font-weight:700;font-size:13px;min-height:60px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-direction:column}
 .card:hover{background:#304FFE;color:white} .card.active{background:#0b4d2e;color:#fff}
 table{width:100%;border-collapse:collapse;margin-top:15px} th,td{padding:10px;border-bottom:1px solid #eee;font-size:13px;text-align:left;vertical-align:top}
-/* TIMETABLE - INI YANG LU MAU: BOX KECIL KIRI, DETAIL KANAN ATAS */
 .tt-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:14px;width:100%}
 .tt-left{display:grid;grid-template-columns:repeat(10, 1fr);gap:6px;width:100%;min-width:0;flex-shrink:1}
 .tt-left .card{height:32px;min-height:0;padding:6px 2px;font-size:11px;border-radius:8px;display:flex;align-items:center;justify-content:center}
@@ -65,16 +72,29 @@ table{width:100%;border-collapse:collapse;margin-top:15px} th,td{padding:10px;bo
 #detailJudul{display:block;padding:14px 18px;font-size:15px;font-weight:900;background:#f8fafc;border-bottom:2px solid #ff6a00}
 #detailIsi table td:first-child{width:150px;min-width:150px;font-weight:800;background:#f9fafb;color:#0b4d2e}
 .status{margin-top:10px;font-size:12px}
-</style></head><body>
+</style>
 <div class="top">BON_BON IA APPLICATION</div>
-<div class="header"><div class="nav"><button id="b-home" class="active" onclick="openPage('home')">HOME</button><button 
-  id="b-caat" onclick="openPage('caat')">CAAT</button><button 
-  id="b-timetable" onclick="openPage('timetable')">TIMETABLE</button><button 
-  id="b-peraturan" onclick="openPage('peraturan')">PERATURAN</button><button 
-  id="b-report" onclick="openPage('report')">REPORT</button><button 
-  id="b-risk" onclick="openPage('risk')">RISK</button><button 
-  id="b-report" onclick="openPage('report')">REPORT</button><button 
-  id="b-Followup" onclick="openPage('Followup')">AUDIT FOLLOWUP</button>
+<div class="header"><div class="nav"><button id="b-home" class="active" onclick="openPage('home')">HOME</button><button id="b-caat" onclick="openPage('caat')">CAAT</button><button id="b-timetable" onclick="openPage('timetable')">TIMETABLE</button><button id="b-peraturan" onclick="openPage('peraturan')">PERATURAN</button><button id="b-report" onclick="openPage('report')">REPORT</button><button id="b-risk" onclick="openPage('risk')">RISK</button><button id="b-Followup" onclick="openPage('Followup')">AUDIT FOLLOWUP</button></div></div>
+
+<div class="container">
+  <div id="page-home" class="box active">
+    <h3 style="margin:0;">HOME</h3>
+    <p style="color:#64748b;font-size:13px;">Selamat datang Tim Audit. Pilih menu di atas.</p>
+    <div class="home-grid">
+      <div class="home-card c1" onclick="openPage('caat')"><b>CAAT</b><br><span style="font-size:12px;opacity:.9;">Computer Assisted Audit Techniques</span></div>
+      <div class="home-card c2" onclick="openPage('timetable')"><b>TIMETABLE</b><br><span style="font-size:12px;opacity:.9;">Jadwal Audit</span></div>
+      <div class="home-card c3" onclick="openPage('peraturan')"><b>PERATURAN</b><br><span style="font-size:12px;opacity:.9;">Regulasi & SOP</span></div>
+      <div class="home-card c4" onclick="openPage('report')"><b>REPORT</b><br><span style="font-size:12px;opacity:.9;">Laporan Audit</span></div>
+      <div class="home-card c5" onclick="openPage('risk')"><b>RISK</b><br><span style="font-size:12px;opacity:.9;">Risk Assessment</span></div>
+      <div class="home-card c6" onclick="openPage('Followup')"><b>AUDIT FOLLOWUP</b><br><span style="font-size:12px;opacity:.9;">Tindak Lanjut</span></div>
+    </div>
+  </div>
+  <div id="page-caat" class="box"><h3>CAAT</h3><p>Isi CAAT di sini.</p></div>
+  <div id="page-timetable" class="box"><h3>TIMETABLE</h3><div class="tt-wrap"><div id="detailBox"><span id="detailJudul">Detail Timetable</span><div id="detailIsi" style="padding:14px;">Klik menu timetable.</div></div></div></div>
+  <div id="page-peraturan" class="box"><h3>PERATURAN</h3><p>Isi peraturan di sini.</p></div>
+  <div id="page-report" class="box"><h3>REPORT</h3><p>Isi report di sini.</p></div>
+  <div id="page-risk" class="box"><h3>RISK</h3><p>Isi risk di sini.</p></div>
+  <div id="page-Followup" class="box"><h3>AUDIT FOLLOWUP</h3><p>Isi followup di sini.</p></div>
 </div></div>
 
 <div class="container">

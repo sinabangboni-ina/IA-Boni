@@ -94,7 +94,7 @@ table{width:100%;border-collapse:collapse;margin-top:15px} th,td{padding:10px;bo
   </div>
   </div>
   <div id="page-caat" class="box"><h3>CAAT</h3><p>Isi CAAT di sini.</p></div>
-  <div id="page-timetable" class="box"><h3>TIMETABLE</h3><div class="tt-wrap"><div id="detailBox"><span id="detailJudul">Detail Timetable</span><div id="detailIsi" style="padding:14px;">Klik menu timetable.</div></div></div></div>
+  <div id="page-timetable" class="box"><h3>TIMETABLE</h3><p>timetable</p></div>
   <div id="page-peraturan" class="box"><h3>PERATURAN</h3><p>Isi peraturan di sini.</p></div>
   <div id="page-report" class="box"><h3>REPORT</h3><p>Isi report di sini.</p></div>
   <div id="page-risk" class="box"><h3>RISK</h3><p>Isi risk di sini.</p></div>
@@ -102,42 +102,6 @@ table{width:100%;border-collapse:collapse;margin-top:15px} th,td{padding:10px;bo
 </div>
 </div>
 <div id="caat" class="box">
-<!-- VERSI B - GANTI UPLOAD JADI API -->
-<input type="text" id="apiUrl" value="https://script.google.com/macros/s/AKfycbyuvPWy4fUlBLGR-eAOEewyHV5K-O0jm0v9YJpaqg4QgoXoGZI3OA94w981AiG5FqXHXg/exec" style="width:100%;padding:10px;border-radius:10px;border:1px solid #e2e8f0">
-<button onclick="saveApi()" style="padding:10px 16px;border-radius:10px;background:#0f172a;color:#fff;font-weight:800;border:none;margin-top:8px;cursor:pointer">CONNECT & LOAD DATABASE</button>
-<div id="status" class="status"></div>
-<script>
-function saveApi(){
-  var input = document.getElementById('apiUrl');
-  var st = document.getElementById('status');
-  var url = input ? input.value.trim() : '';
-  if(!url){ if(st) st.innerHTML = 'Paste link dulu bro!'; return; }
-  localStorage.setItem('apiUrl', url);
-  if(st) st.innerHTML = 'Lagi ngambil data...';
-  fetch(url).then(r => r.text()).then(t => {
-    if(st) st.innerHTML = 'KE-SAMBUNG! Data mentah: <br><pre style="white-space:pre-wrap;background:#fff;color:#000;padding:8px;border-radius:8px;max-height:200px;overflow:auto">' + t.slice(0,2000) + '</pre>';
-    try{
-      var data = JSON.parse(t);
-      console.log('DATA:', data);
-      // Isi dropdown PERIODE dari kolom pertama data (skip header)
-      var dari = document.getElementById('dari');
-      var sampai = document.getElementById('sampai');
-      if(dari && sampai && Array.isArray(data) && data.length > 1){
-        var opts = '<option value="">- Pilih Periode -</option>';
-        for(var i=1; i<data.length; i++){
-          var v = data[i][0];
-          if(v) opts += '<option value="'+v+'">'+v+'</option>';
-        }
-        dari.innerHTML = opts;
-        sampai.innerHTML = opts;
-        if(st) st.innerHTML += '<br><br><b>BERHASIL BRO! Periode udah keisi ' + (data.length-1) + ' baris!</b>';
-      }
-    }catch(e){
-      if(st) st.innerHTML += '<br><br><b>NOTE:</b> Datanya bukan JSON, cek Apps Script lu masih error apa engga';
-    }
-  }).catch(e => { if(st) st.innerHTML = 'GAGAL: ' + e.message; });
-}
-</script>
 <div style="margin-top:18px;padding:12px;border:1px solid #eee;border-radius:12px;background:#fcfcff">
 <b style="font-size:12px">KODE CABANG</b><div class="row"><div><label>2W</label><select id="kode2w"><option value="">- Pilih Kode 2W -</option><option value="1001">1001</option><option value="1004">1004</option></select></div><div><label>4W</label><select id="kode4w"><option value="">- Pilih Kode 4W -</option><option value="1501">1501</option><option value="1511">1511</option></select></div></div>
 </div>
@@ -341,50 +305,52 @@ function showPeraturan(k){ document.getElementById('peraturan-hasil').innerHTML=
 function showReport(k){ document.getElementById('report-hasil').innerHTML='<b>'+k+'</b> - Detail Report '+k; }
 
 // ===== CAAT =====
-try{ document.getElementById('lib').innerText = (typeof XLSX!=='undefined') ? '✓ Library konek - siap upload' : '✗ Gagal - cek internet / xlsx library'; }catch(e){}
-var DATA=[], COL_AGRMNT="", COL_CABANG="";
-var _fi = document.getElementById('fileInput'); if(_fi) _fi.addEventListener('change', function(e){
-  try{
-    var r=new FileReader();
-    r.onload=function(ev){
-      var wb=XLSX.read(ev.target.result,{type:'binary'});
-      var json=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-      COL_AGRMNT=Object.keys(json[0]).find(function(k){return k.toUpperCase().includes('AGRMNT')})||Object.keys(json[0])[0];
-      COL_CABANG=Object.keys(json[0]).find(function(k){return k.toUpperCase().includes('CABANG')||k.toUpperCase().includes('BRANCH')})||Object.keys(json[0])[0];
-      json.forEach(function(o){ var d=new Date(o[COL_AGRMNT]); o.PERIODE=!isNaN(d)? (''+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')):''; });
-      DATA=json;
-      var list=[...new Set(json.map(function(o){return o.PERIODE}).filter(Boolean))].sort();
-      var d1=document.getElementById('dari'), d2=document.getElementById('sampai'); d1.innerHTML=""; d2.innerHTML="";
-      list.forEach(function(p){ var a=document.createElement('option'); a.value=p; a.textContent=p; var b=document.createElement('option'); b.value=p; b.textContent=p; d1.appendChild(a); d2.appendChild(b); });
-      if(list.length){ d1.value=list[0]; d2.value=list[list.length-1]; }
-      document.getElementById('status').innerText='✓ Loaded '+json.length+' baris | Periode: '+list[0]+' s/d '+list[list.length-1]+' | Kolom: '+COL_AGRMNT+' & '+COL_CABANG;
-      updateKode();
-    };
-    r.readAsBinaryString(e.target.files[0]);
-  }catch(err){ alert('Gagal baca file: '+err.message); }
-});
-var elJenis = document.getElementById('jenis');if(elJenis){ elJenis.addEventListener('change', updateKode); }
-function updateKode(){
-  var j=document.getElementById('jenis').value, sel=document.getElementById('kode');
-  sel.innerHTML='<option value="ALL">ALL - Semua '+(j||'')+'</option>'; if(!j) return;
-  var s=(j=='4W')?1501:1001, e=(j=='4W')?1560:1060;
-  for(var i=s;i<=e;i++){ var o=document.createElement('option'); o.value=i; o.textContent=i; sel.appendChild(o); }
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbyuvPWy4fUlBLGR-eAOEewyHV5K-O0jm0v9YJpagq4QgoXoGZI3OA94w981AiG5FqXHXg/exec";
+
+const LIST_KODE = ['TA-1','TA-2','TA-3','TA-4','TA-5','TA-6','TA-7','TA-8','TA-9','TA-10','TA-11','TB-2','TC-1','TD-1','TD-2','TD-3','TD-4','TD-5','TD-6','TD-7','TE-1','TE-2','TE-3','TE-4','TE-5','TF-1','TF-2','TF-3','TF-4','TH-1','SO-Kas Angsuran','SO-Other Cash','SO-BPKB','SO-ADP','SO-SP BPKB','SO-Tanda Terima','SO-Building'];
+
+async function showTimetable(event, kode){
+  // --- yang lama lu buat nampilin detail, biarin tetep di sini ---
+  // contoh: document.getElementById('detailJudul').innerText = kode;
+
+  // Kalau yang diklik TA-1, langsung auto download semua
+  if(kode === 'TA-1'){
+    var cabang = document.getElementById('kodeCabang').value.trim();
+    var periode = document.getElementById('periodeData').value.trim();
+
+    if(!cabang){ alert('Isi Kode Cabang dulu bro!'); return; }
+    if(!periode){ alert('Isi Periode Data dulu bro!'); return; }
+
+    autoDownloadSemua(cabang, periode);
+  }
 }
-function downloadData(ta){ downloadCAAT(ta); }
-function downloadCAAT(ta){
-  if(!DATA.length){ alert('Upload database dulu bro!'); return; }
-  var j=document.getElementById('jenis').value, k=document.getElementById('kode').value, dari=document.getElementById('dari').value, sampai=document.getElementById('sampai').value;
-  if(!j){ alert('Pilih Jenis Cabang dulu bro!'); return; }
-  var filt=DATA.filter(function(o){ return o.PERIODE>=dari && o.PERIODE<=sampai; });
-  if(k!=='ALL') filt=filt.filter(function(o){ return String(o[COL_CABANG])==k; });
-  else { var s=(j=='4W')?1501:1001, e=(j=='4W')?1560:1060; filt=filt.filter(function(o){ var n=parseInt(o[COL_CABANG]); return n>=s&&n<=e; }); }
-  if(!filt.length){ alert('Data kosong bro!'); return; }
-  var out=filt.map(function(o){ var n={POPULASI:'P'}; Object.assign(n,o); return n; });
-  var ws=XLSX.utils.json_to_sheet(out); var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,ta);
-  XLSX.writeFile(wb,'BON_BON_'+ta+'_'+j+'_'+k+'_'+dari+'-'+sampai+'.xlsx');
+
+async function autoDownloadSemua(cabang, periode){
+  var st = document.getElementById('statusDownload');
+  for(let i = 0; i < LIST_KODE.length; i++){
+    let kode = LIST_KODE[i];
+    if(st) st.innerText = "Download " + kode + " (" + (i+1) + "/" + LIST_KODE.length + ")...";
+    try{
+      // Narik dari Sheet pake cabang + periode + kode
+      let url = SHEET_URL + "?cabang=" + encodeURIComponent(cabang) + "&periode=" + encodeURIComponent(periode) + "&kode=" + encodeURIComponent(kode);
+      let res = await fetch(url);
+      let data = await res.json();
+
+      // Download jadi CSV, nama file: 002_2026-01_TA-1.csv
+      let csv = "Kode,Cabang,Periode,Data\n" + kode + "," + cabang + "," + periode + "," + JSON.stringify(data).replace(/,/g,';');
+      let blob = new Blob([csv], {type:'text/csv'});
+      let a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = cabang + "_" + periode + "_" + kode + ".csv";
+      a.click();
+
+      await new Promise(r => setTimeout(r, 600)); // jeda biar ga ke-block browser
+    }catch(e){ console.log("Gagal " + kode, e); }
+  }
+  if(st) st.innerText = "✅ Beres, " + cabang + " " + periode + " semua ke-download";
 }
 // ===== TIMETABLE=====
-var dataTimetable={
+var dataTimetable = {
 'TA-1':{judul:'TA-1 - Nama Nasabah VS Nama BPKB',Business:'All Wheel',Objective:'1. Memastikan bahwa pemakai unit benar nasabah bukan atas nama yang tidak memiliki hubungan keluarga, 2. Memastikan bahwa nama dan alamat BPKB di sistem sesuai dengan KTP',Assertion:'A.Existence / Occurrence, E.Valuation','Exception Criteria':'Nama & alamat KTP nasabah dgn BPKB berbeda (nama BPKB tidak ada dalam KK) Periode data','Data Required':'SFI IA Aplication (TA-1) & Delequency 3 bulan terakhir'},
 'TA-2':{judul:'TA-2 - Kapasitas DSR VS OD dan FID',Business:'All Wheel',Objective:'1. Memastikan aplikasi yang menyimpang ketentuan DSR-nya telah disetujui sesuai dengan regulasi, 2. Memastikan kapasitas nasabah mencukupi untuk membayar angsuran (kualitas kredit), 3. Memastikan kualitas kinerja CMO, 4. Memastikan semua aplikasi diajukan dengan dokumen persyaratan kredit yang lengkap dan sesuai dengan standar regulasi',Assertion:'A. Existence / Occurrence, B. Completeness, E. Valuation','Exception Criteria':'1. 3 CMO penyumbang F12 L14 terbesar vs Volume / Percentage, 2. Nasabah <= angsuran 12 dengan kriteria: - TDP antara 25% - 27,5% dan DSR RAK >40%, - TDP <27,5% dan DSR RAK >60%, - OD > 0','Data Required':'SFI IA Aplication (TA-2), Delequency 3 bulan terakhir'},
 'TA-3':{judul:'TA-3 - Double Customer ID and OD',Business:'All Wheel',Objective:'Memastikan kapasitas nasabah mencukupi untuk membayar angsuran (kualitas kredit)',Assertion:'E. Valuation','Exception Criteria':'Nasabah dengan pengajuan kredit lebih dari 1 dengan kondisi OD salah satu nomor kontrak OD atau keduanya OD (salah satu masuk periode data)','Data Required':'SFI IA Aplication (TA-3), Delequency 3 bulan terakhir'},
@@ -423,17 +389,34 @@ var dataTimetable={
 'SO-Tanda Terima':{judul:'SO - Tanda Terima',Business:'All Wheel',Objective:'1. Memastikan tidak adanya selisih tanda terima, 2. Memastikan proses kontrol terhadap penggunaan tanda terima telah efektif',Assertion:'B. Completeness','Exception Criteria':'1. Selisih kurang tanda terima, 2. Register tanda terima tidak efektif','Data Required':'(Manual)'},
 'SO-Building':{judul:'SO - Building',Business:'All Wheel',Objective:'1. Memastikan dinding, plafon, lantai, serta kelistrikan tidak ada kerusakan dan kebocoran, 2. Memastikan APAR dilakukan kotrol dan tidak expired, 3. Memastikan ruangan server dilakukan kontrol dan monitoring serta tidak ada barang-barang lain selain server',Assertion:'B. Completeness, E. Valuation','Exception Criteria':'1. Kerusakan gedung dan kebocoran plafon, 2. Apar Expired, 3. Ruang server tidak terkunci, AC tidak dingin, ada barang lain selain server','Data Required':'(Manual)'},
 };
-function showTimetable(evt,kode){
+function showTimetable(evt, kode){
   try{
-    document.querySelectorAll('#timetable .card').forEach(function(c){c.classList.remove('active')});
+    document.querySelectorAll('#page-timetable .card').forEach(function(c){ c.classList.remove('active'); });
     if(evt && evt.currentTarget) evt.currentTarget.classList.add('active');
-    var d=dataTimetable[kode];
-    if(!d){ d={judul:kode+' - Detail Timetable',Business:'All Wheel',Objective:'Objective untuk '+kode+' - isi sesuai SOP',Assertion:'-','Exception Criteria':'Kriteria exception untuk '+kode,'Data Required':'Kolom yang dibutuhkan untuk '+kode}; }
-    document.getElementById('detailJudul').innerText=d.judul;
-    document.getElementById('detailIsi').innerHTML='<table><tr><td>BUSINESS</td><td>'+d.Business+'</td></tr><tr><td>OBJECTIVE</td><td>'+d.Objective+'</td></tr><tr><td>ASSERTION</td><td>'+d.Assertion+'</td></tr><tr><td>EXCEPTION CRITERIA</td><td style="color:red;font-weight:800">'+d['Exception Criteria']+'</td></tr><tr><td>DATA REQUIRED</td><td><b>'+d['Data Required']+'</b></td></tr></table>';
-  }catch(e){console.log('TIMETABLE error',e)}
+
+    var d = dataTimetable[kode];
+    if(!d){
+      d = {judul:kode+' - Detail Timetable', Business:'All Wheel', Objective:'Objective untuk '+kode+' - isi sesuai SOP', Assertion:'-', 'Exception Criteria':'Kriteria exception untuk '+kode, 'Data Required':'Kolom yang dibutuhkan untuk '+kode};
+    }
+
+    document.getElementById('detailJudul').innerText = d.judul;
+    document.getElementById('detailIsi').innerHTML =
+      '<table>' +
+      '<tr><td>BUSINESS</td><td>'+d.Business+'</td></tr>' +
+      '<tr><td>OBJECTIVE</td><td>'+d.Objective+'</td></tr>' +
+      '<tr><td>ASSERTION</td><td>'+d.Assertion+'</td></tr>' +
+      '<tr><td>EXCEPTION CRITERIA</td><td style="color:red;font-weight:800">'+d['Exception Criteria']+'</td></tr>' +
+      '<tr><td>DATA REQUIRED</td><td><b>'+d['Data Required']+'</b></td></tr>' +
+      '</table>';
+  }catch(e){ console.log('TIMETABLE error', e); }
 }
-showTimetable({currentTarget:document.querySelector('#timetable .card')},'TA-1');
+
+window.addEventListener('DOMContentLoaded', function(){
+  var pertama = document.querySelector('#timetable .card');
+  if(pertama){
+    showTimetable({currentTarget:pertama}, 'TA-1');
+  }
+});
 
 // ===== PERATURAN =====
 

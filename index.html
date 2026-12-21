@@ -451,87 +451,181 @@ window.addEventListener('DOMContentLoaded', function(){
 
 // ===== RISK =====
 
-// ===== AUDIT FOLLOWUP =====
-let followups=JSON.parse(localStorage.getItem('followups')||'[]');
-function toggleFollowupForm(){ let f=document.getElementById('followupForm'); f.style.display=f.style.display==='none'?'block':'none'; document.getElementById('reportFollowup').style.display='none'; }
-function toggleReportFollowup(){ let r=document.getElementById('reportFollowup'); r.style.display=r.style.display==='none'?'block':'none'; document.getElementById('followupForm').style.display='none'; updateReportInfo(); }
-function saveFollowup(){
-  let d={Tahun:document.getElementById('fTahun').value,Area:document.getElementById('fArea').value,Cabang:document.getElementById('fCabang').value.trim(),'No Report Audit':document.getElementById('fNoReport').value.trim(),Nomor:document.getElementById('fNomor').value.trim(),'Jenis Temuan':document.getElementById('fJenis').value,Owner:document.getElementById('fOwner').value.trim(),Rekomendasi:document.getElementById('fRekomendasi').value.trim(),Action:document.getElementById('fAction').value.trim(),'Action Reff':document.getElementById('fActionReff').value.trim(),PIC:document.getElementById('fPIC').value.trim(),'Target Date':document.getElementById('fTarget').value,'Action Yang Dilakukan':document.getElementById('fActionDilakukan').value.trim(),'Bukti Pendukung':document.getElementById('fBukti').value.trim(),Status:document.getElementById('fStatus').value};
-  if(!d.Cabang||!d['No Report Audit']||!d.Nomor){ alert('Isi dulu Cabang, No Report Audit, dan Nomor bro!'); return; }
-  followups.push(d); localStorage.setItem('followups',JSON.stringify(followups)); toggleFollowupForm(); renderFollowup(); alert('Save!');
-}
-function getFilteredReport(){ let t=document.getElementById('rTahun').value,a=document.getElementById('rArea').value,c=document.getElementById('rCabang').value,s=document.getElementById('rStatus').value; return followups.filter(x=>(!t||x.Tahun===t)&&(!a||x.Area===a)&&(!c||x.Cabang===c)&&(!s||x.Status===s)); }
-function updateReportInfo(){ let list=getFilteredReport(); document.getElementById('reportInfo').textContent=list.length+' data akan di-download | On Going: '+list.filter(x=>x.Status==='On Going').length+' | Pending: '+list.filter(x=>x.Status==='Pending').length+' | Done: '+list.filter(x=>x.Status==='Done').length; }
-function downloadFollowupReport(){ let list=getFilteredReport(); if(!list.length){ alert('Belum ada data bro!'); return; } let ws=XLSX.utils.json_to_sheet(list); let wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Followup'); let sum={}; list.forEach(x=>{ if(!sum[x.Cabang]) sum[x.Cabang]={Cabang:x.Cabang,'On Going':0,Pending:0,Done:0,Total:0}; sum[x.Cabang].Total++; sum[x.Cabang][x.Status]++; }); let ws2=XLSX.utils.json_to_sheet(Object.values(sum)); XLSX.utils.book_append_sheet(wb,ws2,'Summary Per Cabang'); XLSX.writeFile(wb,'Audit_Followup_'+(document.getElementById('rCabang').value||'Semua')+'.xlsx'); }
-function changeStatus(idx, newStatus){
-  followups[idx].Status = newStatus;
- // SIMPEN KE SHEET
-async function simpanFollowup(data){
-  await fetch(SHEET_URL, {
-    method: "POST",
-    headers: {"Content-Type":"text/plain"},
-    body: JSON.stringify({action:"simpanFollowup", data:data})
-  })
+// ===== AUDIT FOLLOWUP - UDAH DIBENERIN, KE SHEET =====
+const SHEET_FOLLOWUP_URL = "https://script.google.com/macros/s/AKfycbyuvPWy4fUlBLGR-eAOEewyHV5K-O0jm0v9YJpagq4QgoXoGZI3OA94w981AiG5FqXHXg/exec";
+let followups = [];
+
+async function loadFollowups(){
+  try{
+    let res = await fetch(SHEET_FOLLOWUP_URL + "?action=loadFollowup");
+    let data = await res.json();
+    followups = Array.isArray(data) ? data : [];
+  }catch(e){
+    followups = JSON.parse(localStorage.getItem('followups')||'[]');
+  }
+  localStorage.setItem('followups', JSON.stringify(followups));
+  renderFollowup();
 }
 
-// BACA DARI SHEET PAS HALAMAN DIBUKA
-async function loadFollowup(){
-  let res = await fetch(SHEET_URL + "?action=loadFollowup")
-  let data = await res.json()
-  console.log(data)
-  // tampilin data ke tabel followup
+async function kirimKeSheet(payload){
+  await fetch(SHEET_FOLLOWUP_URL, {
+    method: "POST",
+    headers: {"Content-Type":"text/plain"},
+    body: JSON.stringify(payload)
+  });
 }
+
+function toggleFollowupForm(){
+  let f=document.getElementById('followupForm');
+  f.style.display = f.style.display==='none' ? 'block' : 'none';
+  document.getElementById('reportFollowup').style.display='none';
+}
+function toggleReportFollowup(){
+  let r=document.getElementById('reportFollowup');
+  r.style.display = r.style.display==='none' ? 'block' : 'none';
+  document.getElementById('followupForm').style.display='none';
+  updateReportInfo();
+}
+
+async function saveFollowup(){
+  let d = {
+    Tahun: document.getElementById('fTahun').value,
+    Area: document.getElementById('fArea').value,
+    Cabang: document.getElementById('fCabang').value.trim(),
+    'No Report Audit': document.getElementById('fNoReport').value.trim(),
+    Nomor: document.getElementById('fNomor').value.trim(),
+    'Jenis Temuan': document.getElementById('fJenis').value,
+    Owner: document.getElementById('fOwner').value.trim(),
+    Rekomendasi: document.getElementById('fRekomendasi').value.trim(),
+    Action: document.getElementById('fAction').value.trim(),
+    'Action Reff': document.getElementById('fActionReff').value.trim(),
+    PIC: document.getElementById('fPIC').value.trim(),
+    'Target Date': document.getElementById('fTarget').value,
+    'Action Yang Dilakukan': document.getElementById('fActionDilakukan').value.trim(),
+    'Bukti Pendukung': document.getElementById('fBukti').value.trim(),
+    Status: document.getElementById('fStatus').value
+  };
+  if(!d.Cabang || !d['No Report Audit'] || !d.Nomor){ alert('Isi dulu Cabang, No Report Audit, dan Nomor bro!'); return; }
+  followups.push(d);
+  localStorage.setItem('followups', JSON.stringify(followups));
+  await kirimKeSheet({action:"simpanFollowup", data:d});
+  toggleFollowupForm();
+  renderFollowup();
+  alert('Save! Udah masuk Sheet');
+}
+
+function getFilteredReport(){
+  let t=document.getElementById('rTahun').value, a=document.getElementById('rArea').value, c=document.getElementById('rCabang').value, s=document.getElementById('rStatus').value;
+  return followups.filter(x=>(!t||String(x.Tahun)===String(t)) && (!a||x.Area===a) && (!c||x.Cabang===c) && (!s||x.Status===s));
+}
+function updateReportInfo(){
+  let list=getFilteredReport();
+  document.getElementById('reportInfo').textContent = list.length+' data akan di-download | On Going: '+list.filter(x=>x.Status==='On Going').length+' | Pending: '+list.filter(x=>x.Status==='Pending').length+' | Done: '+list.filter(x=>x.Status==='Done').length;
+}
+function downloadFollowupReport(){
+  let list=getFilteredReport();
+  if(!list.length){ alert('Belum ada data bro!'); return; }
+  let ws=XLSX.utils.json_to_sheet(list);
+  let wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Followup');
+  let sum={};
+  list.forEach(x=>{ if(!sum[x.Cabang]) sum[x.Cabang]={Cabang:x.Cabang,'On Going':0,Pending:0,Done:0,Total:0}; sum[x.Cabang].Total++; sum[x.Cabang][x.Status]++; });
+  let ws2=XLSX.utils.json_to_sheet(Object.values(sum));
+  XLSX.utils.book_append_sheet(wb,ws2,'Summary Per Cabang');
+  XLSX.writeFile(wb,'Audit_Followup_'+(document.getElementById('rCabang').value||'Semua')+'.xlsx');
+}
+
+async function changeStatus(idx, newStatus){
+  let x = followups[idx];
+  x.Status = newStatus;
+  localStorage.setItem('followups', JSON.stringify(followups));
+  renderFollowup();
+  await kirimKeSheet({action:"updateStatus", Cabang:x.Cabang, Nomor:x.Nomor, Status:newStatus});
+}
+
+async function delFollowup(i){
+  if(!confirm('Hapus data ini?')) return;
+  let x = followups[i];
+  followups.splice(i,1);
+  localStorage.setItem('followups', JSON.stringify(followups));
+  renderFollowup();
+  await kirimKeSheet({action:"hapusFollowup", Cabang:x.Cabang, Nomor:x.Nomor});
+}
+
+function filterByCabang(c){
+  let el=document.getElementById('filterCabang');
+  if(el){ el.value=c; renderFollowup(); }
+}
+
 function renderFollowup(){
- let ft=document.getElementById('filterTahun') ? document.getElementById('filterTahun').value : '', fc=document.getElementById('filterCabang').value, fs=document.getElementById('filterStatus').value;
-let list=followups.filter(x=>(!ft||String(x.Tahun)===String(ft))&&(!fc||x.Cabang===fc)&&(!fs||x.Status===fs));
-  document.getElementById('sumOngoing').textContent=followups.filter(x=>x.Status==='On Going').length;
-  document.getElementById('sumPending').textContent=followups.filter(x=>x.Status==='Pending').length;
-  document.getElementById('sumDone').textContent=followups.filter(x=>x.Status==='Done').length;
-  document.getElementById('sumTotal').textContent=followups.length;
-  let cabangs=[...new Set(followups.map(x=>x.Cabang))];
-  document.getElementById('filterCabang').innerHTML='<option value="">Semua Cabang</option>'+cabangs.map(c=>`<option ${c===fc?'selected':''}>${c}</option>`).join('');
-  let selR=document.getElementById('rCabang'); if(selR) selR.innerHTML='<option value="">Semua Cabang</option>'+cabangs.map(c=>`<option>${c}</option>`).join('');
-  // SUMMARY PER CABANG - CUMA 1 TAHUN, IKUT FILTER TAHUN + CABANG + STATUS
-let per={};
-followups.filter(x=>(!ft||String(x.Tahun)===String(ft))&&(!fc||x.Cabang===fc)&&(!fs||x.Status===fs)).forEach(x=>{
-  if(!per[x.Cabang]) per[x.Cabang]={report:x['No Report Audit'],on:0,pen:0,done:0,total:0};
-  per[x.Cabang].total++; if(x.Status==='On Going')per[x.Cabang].on++; if(x.Status==='Pending')per[x.Cabang].pen++; if(x.Status==='Done')per[x.Cabang].done++;
-  // Biar No Report nya selalu yang terbaru
-  per[x.Cabang].report=x['No Report Audit'];
-});
-// UPDATE JUDUL SUMMARY NYA BIAR KETAUAN TAHUN BERAPA
-let judul=document.getElementById('summaryTitle'); if(judul) judul.textContent = 'Summary Follow Up - Tahun ' + (ft||'Semua Tahun') + (fc?' - '+fc:' - Semua Cabang');
-document.querySelector('#tableSummaryCabang tbody').innerHTML=Object.keys(per).map(c=>{
-  let s=per[c];
-  return `<tr onclick="filterByCabang('${c}')" style="cursor:pointer;" title="Klik untuk lihat detail ${c}"><td><b>${c} 👁️</b></td><td>${s.report}</td><td style="color:#ea580c;font-weight:800;">${s.on}</td><td style="color:#ca8a04;font-weight:800;">${s.pen}</td><td style="color:#16a34a;font-weight:800;">${s.done}</td><td><b>${s.total}</b></td></tr>`;
-}).join('')||'<tr><td colspan="6">Belum ada data untuk tahun ini</td></tr>';
-  document.querySelector('#tableFollowup tbody').innerHTML=list.map(x=>{
-  let idx=followups.indexOf(x);
-  let bg = x.Status==='On Going' ? '#fff7ed;color:#ea580c;border:1px solid #fed7aa' : x.Status==='Pending' ? '#fefce8;color:#854d0e;border:1px solid #fde68a' : '#f0fdf4;color:#16a34a;border:1px solid #bbf7d0';
-  let shortRekom = x.Rekomendasi.length > 50 ? x.Rekomendasi.substring(0,50)+'...' : x.Rekomendasi;
-  return `<tr style="border-bottom:1px solid #f1f5f9;">
-    <td><b>${x.Tahun}</b><br><small style="color:#64748b;">${x.Area}</small></td>
-    <td><b>${x.Cabang}</b><br><small style="color:#64748b;">${x['No Report Audit']}</small></td>
-    <td><b>${x.Nomor}</b><br><span style="font-size:11px;background:#eff6ff;color:#1e40af;padding:2px 6px;border-radius:20px;">${x['Jenis Temuan']}</span></td>
-    <td>${x.Owner}<br><small style="color:#64748b;">PIC: ${x.PIC}</small></td>
-    <td style="max-width:220px;">${shortRekom}<br><small style="color:#64748b;">Target: ${x['Target Date']||'-'}</small></td>
-    <td><select onchange="changeStatus(${idx}, this.value)" style="padding:6px 8px;border-radius:20px;font-weight:800;font-size:11px;cursor:pointer;${bg}"><option ${x.Status==='On Going'?'selected':''}>On Going</option><option ${x.Status==='Pending'?'selected':''}>Pending</option><option ${x.Status==='Done'?'selected':''}>Done</option></select></td>
-    <td><button onclick="viewFollowup(${idx})" style="background:#2563eb;color:white;border:none;padding:7px 12px;border-radius:8px;cursor:pointer;font-weight:700;">👁️ View</button> <button onclick="delFollowup(${idx})" style="background:#fee2e2;border:none;padding:7px 10px;border-radius:8px;cursor:pointer;">Hapus</button></td>
-  </tr>`;
-}).join('');
-  document.getElementById('emptyFollowup').style.display=list.length?'none':'block';
-  ['rTahun','rArea','rCabang','rStatus'].forEach(id=>{let el=document.getElementById(id); if(el) el.onchange=updateReportInfo;});
+  let ft = document.getElementById('filterTahun') ? document.getElementById('filterTahun').value : '';
+  let fcEl = document.getElementById('filterCabang');
+  let fsEl = document.getElementById('filterStatus');
+  let fc = fcEl ? fcEl.value : '';
+  let fs = fsEl ? fsEl.value : '';
+  let list = followups.filter(x=>(!ft||String(x.Tahun)===String(ft)) && (!fc||x.Cabang===fc) && (!fs||x.Status===fs));
+
+  if(document.getElementById('sumOngoing')) document.getElementById('sumOngoing').textContent = followups.filter(x=>x.Status==='On Going').length;
+  if(document.getElementById('sumPending')) document.getElementById('sumPending').textContent = followups.filter(x=>x.Status==='Pending').length;
+  if(document.getElementById('sumDone')) document.getElementById('sumDone').textContent = followups.filter(x=>x.Status==='Done').length;
+  if(document.getElementById('sumTotal')) document.getElementById('sumTotal').textContent = followups.length;
+
+  let cabangs=[...new Set(followups.map(x=>x.Cabang).filter(Boolean))];
+  if(fcEl) fcEl.innerHTML = '<option value="">Semua Cabang</option>'+cabangs.map(c=>`<option ${c===fc?'selected':''}>${c}</option>`).join('');
+  let selR=document.getElementById('rCabang');
+  if(selR) selR.innerHTML = '<option value="">Semua Cabang</option>'+cabangs.map(c=>`<option>${c}</option>`).join('');
+
+  let per={};
+  list.forEach(x=>{
+    if(!per[x.Cabang]) per[x.Cabang]={report:x['No Report Audit'],on:0,pen:0,done:0,total:0};
+    per[x.Cabang].total++;
+    if(x.Status==='On Going') per[x.Cabang].on++;
+    if(x.Status==='Pending') per[x.Cabang].pen++;
+    if(x.Status==='Done') per[x.Cabang].done++;
+    per[x.Cabang].report = x['No Report Audit'];
+  });
+
+  let judul=document.getElementById('summaryTitle');
+  if(judul) judul.textContent = 'Summary Follow Up - Tahun ' + (ft||'Semua Tahun') + (fc?' - '+fc:' - Semua Cabang');
+
+  let tbodySum = document.querySelector('#tableSummaryCabang tbody');
+  if(tbodySum) tbodySum.innerHTML = Object.keys(per).map(c=>{
+    let s=per[c];
+    return `<tr onclick="filterByCabang('${c}')" style="cursor:pointer;" title="Klik untuk lihat detail ${c}"><td><b>${c} 👁️</b></td><td>${s.report}</td><td style="color:#ea580c;font-weight:800;">${s.on}</td><td style="color:#ca8a04;font-weight:800;">${s.pen}</td><td style="color:#16a34a;font-weight:800;">${s.done}</td><td><b>${s.total}</b></td></tr>`;
+  }).join('') || '<tr><td colspan="6">Belum ada data untuk tahun ini</td></tr>';
+
+  let tbody = document.querySelector('#tableFollowup tbody');
+  if(tbody) tbody.innerHTML = list.map(x=>{
+    let idx = followups.indexOf(x);
+    let bg = x.Status==='On Going' ? '#fff7ed;color:#ea580c;border:1px solid #fed7aa' : x.Status==='Pending' ? '#fefce8;color:#854d0e;border:1px solid #fde68a' : '#f0fdf4;color:#16a34a;border:1px solid #bbf7d0';
+    let shortRekom = (x.Rekomendasi||'').length > 50 ? (x.Rekomendasi||'').substring(0,50)+'...' : (x.Rekomendasi||'');
+    return `<tr style="border-bottom:1px solid #f1f5f9;">
+      <td><b>${x.Tahun||''}</b><br><small style="color:#64748b;">${x.Area||''}</small></td>
+      <td><b>${x.Cabang||''}</b><br><small style="color:#64748b;">${x['No Report Audit']||''}</small></td>
+      <td><b>${x.Nomor||''}</b><br><span style="font-size:11px;background:#eff6ff;color:#1e40af;padding:2px 6px;border-radius:20px;">${x['Jenis Temuan']||''}</span></td>
+      <td>${x.Owner||''}<br><small style="color:#64748b;">PIC: ${x.PIC||''}</small></td>
+      <td style="max-width:220px;">${shortRekom}<br><small style="color:#64748b;">Target: ${x['Target Date']||'-'}</small></td>
+      <td><select onchange="changeStatus(${idx}, this.value)" style="padding:6px 8px;border-radius:20px;font-weight:800;font-size:11px;cursor:pointer;${bg}"><option ${x.Status==='On Going'?'selected':''}>On Going</option><option ${x.Status==='Pending'?'selected':''}>Pending</option><option ${x.Status==='Done'?'selected':''}>Done</option></select></td>
+      <td><button onclick="viewFollowup(${idx})" style="background:#2563eb;color:white;border:none;padding:7px 12px;border-radius:8px;cursor:pointer;font-weight:700;">👁️ View</button> <button onclick="delFollowup(${idx})" style="background:#fee2e2;border:none;padding:7px 10px;border-radius:8px;cursor:pointer;">Hapus</button></td>
+    </tr>`;
+  }).join('');
+
+  let empty=document.getElementById('emptyFollowup');
+  if(empty) empty.style.display = list.length ? 'none' : 'block';
+
+  ['rTahun','rArea','rCabang','rStatus'].forEach(id=>{ let el=document.getElementById(id); if(el) el.onchange=updateReportInfo; });
 }
+
 function viewFollowup(idx){
   let x=followups[idx];
   let bg = x.Status==='On Going' ? '#fff7ed;color:#ea580c' : x.Status==='Pending' ? '#fefce8;color:#854d0e' : '#f0fdf4;color:#16a34a';
-  document.getElementById('viewIsi').innerHTML=`
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;"><span style="background:#eff6ff;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:700;">Tahun: ${x.Tahun}</span><span style="background:#f1f5f9;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:700;">Area: ${x.Area}</span><span style="background:${bg};padding:6px 10px;border-radius:20px;font-size:12px;font-weight:800;">${x.Status}</span></div>
-    <table style="margin-top:0;"><tr><td style="width:150px;"><b>Cabang</b></td><td><b>${x.Cabang}</b></td></tr><tr><td><b>No Report Audit</b></td><td>${x['No Report Audit']}</td></tr><tr><td><b>Nomor</b></td><td>${x.Nomor}</td></tr><tr><td><b>Jenis Temuan</b></td><td>${x['Jenis Temuan']}</td></tr><tr><td><b>Owner</b></td><td>${x.Owner}</td></tr><tr><td><b>Rekomendasi</b></td><td>${x.Rekomendasi}</td></tr><tr><td><b>Action</b></td><td>${x.Action}</td></tr><tr><td><b>Action Reff</b></td><td>${x['Action Reff']||'-'}</td></tr><tr><td><b>PIC</b></td><td>${x.PIC}</td></tr><tr><td><b>Target Date</b></td><td>${x['Target Date']||'-'}</td></tr><tr><td><b>Action Yang Dilakukan</b></td><td>${x['Action Yang Dilakukan']||'-'}</td></tr><tr><td><b>Bukti Pendukung</b></td><td>${x['Bukti Pendukung']||'-'}</td></tr></table>
+  document.getElementById('viewIsi').innerHTML = `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;"><span style="background:#eff6ff;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:700;">Tahun: ${x.Tahun||''}</span><span style="background:#f1f5f9;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:700;">Area: ${x.Area||''}</span><span style="background:${bg};padding:6px 10px;border-radius:20px;font-size:12px;font-weight:800;">${x.Status||''}</span></div>
+    <table style="margin-top:0;"><tr><td style="width:150px;"><b>Cabang</b></td><td><b>${x.Cabang||''}</b></td></tr><tr><td><b>No Report Audit</b></td><td>${x['No Report Audit']||''}</td></tr><tr><td><b>Nomor</b></td><td>${x.Nomor||''}</td></tr><tr><td><b>Jenis Temuan</b></td><td>${x['Jenis Temuan']||''}</td></tr><tr><td><b>Owner</b></td><td>${x.Owner||''}</td></tr><tr><td><b>Rekomendasi</b></td><td>${x.Rekomendasi||''}</td></tr><tr><td><b>Action</b></td><td>${x.Action||''}</td></tr><tr><td><b>Action Reff</b></td><td>${x['Action Reff']||'-'}</td></tr><tr><td><b>PIC</b></td><td>${x.PIC||''}</td></tr><tr><td><b>Target Date</b></td><td>${x['Target Date']||'-'}</td></tr><tr><td><b>Action Yang Dilakukan</b></td><td>${x['Action Yang Dilakukan']||'-'}</td></tr><tr><td><b>Bukti Pendukung</b></td><td>${x['Bukti Pendukung']||'-'}</td></tr></table>
     <div style="margin-top:14px;"><label><b>Ubah Status Langsung</b></label><select onchange="changeStatus(${idx}, this.value); closeView(); viewFollowup(${idx});" style="margin-top:6px;"><option ${x.Status==='On Going'?'selected':''}>On Going</option><option ${x.Status==='Pending'?'selected':''}>Pending</option><option ${x.Status==='Done'?'selected':''}>Done</option></select></div>`;
-  let m=document.getElementById('viewModal'); m.style.display='flex';
+  document.getElementById('viewModal').style.display='flex';
 }
 function closeView(){ document.getElementById('viewModal').style.display='none'; }
-function delFollowup(i){ if(confirm('Hapus data ini?')){ followups.splice(i,1); localStorage.setItem('followups',JSON.stringify(followups)); renderFollowup(); } }
-renderFollowup();
+
+loadFollowups();
 </script></body></html>

@@ -106,8 +106,9 @@ table{width:100%;border-collapse:collapse;margin-top:15px} th,td{padding:10px;bo
 <b style="font-size:12px">KODE CABANG</b><div class="row"><div><label>2W</label><select id="kode2w"><option value="">- Pilih Kode 2W -</option><option value="1001">1001</option><option value="1004">1004</option></select></div><div><label>4W</label><select id="kode4w"><option value="">- Pilih Kode 4W -</option><option value="1501">1501</option><option value="1511">1511</option></select></div></div>
 </div>
 <div style="margin-top:12px;padding:12px;border:1px solid #eee;border-radius:12px;background:#fcfcff">
-<b style="font-size:12px">2. PERIODE DATA</b><div class="row"><div><label>PERIODE DARI</label><select id="dari"><option>- Upload dulu -</option></select></div><div><label>PERIODE SAMPAI</label><select id="sampai"><option>- Upload dulu -</option></select></div></div>
-<small style="color:#888">Contoh: 01012005 s/d 31082026 = 01 Jan 2005-31 Agustus 2026 (dari AGRMNT_)</small>
+<b style="font-size:12px">PERIODE DATA</b><div class="colum">
+<div><colum></label><br><input id="dari" type="date" min="2005-01-01" max="2100-12-31"><label>PERIODE SAMPAI</label><br><input id="sampai" type="date" min="2005-01-01" max="2100-12-31">
+</div>
 </div>
 <div style="margin-top:14px"><b style="font-size:12px">PILIH KODE CAAT</b><div class="column">
 <div class="card" onclick="downloadData('TA-1')"><b>TA-1</b></div>
@@ -324,6 +325,32 @@ async function showTimetable(event, kode){
     autoDownloadSemua(cabang, periode);
   }
 }
+// ISI TAHUN OTOMATIS 2005 SAMPE SETERUSNYA, GA USAH EDIT LAGI TIAP TAHUN
+function isiTahun(){
+  var dari = document.getElementById('dari');
+  var sampai = document.getElementById('sampai');
+  if(!dari || !sampai) return;
+
+  dari.innerHTML = '<option value=""></option>';
+  sampai.innerHTML = '<option value=""></option>';
+
+  for(var th = tahunAwal; th <= tahunAkhir; th++){
+    var o1 = document.createElement('option');
+    o1.value = th; o1.textContent = th;
+    dari.appendChild(o1);
+
+    var o2 = document.createElement('option');
+    o2.value = th; o2.textContent = th;
+    sampai.appendChild(o2);
+  }
+
+  // Biar defaultnya langsung 2026, ga usah pilih lagi kalau mau
+  // dari.value = new Date().getFullYear();
+  // sampai.value = new Date().getFullYear();
+}
+
+// Jalanin pas buka halaman
+window.addEventListener('DOMContentLoaded', isiTahun);
 
 async function autoDownloadSemua(cabang, periode){
   var st = document.getElementById('statusDownload');
@@ -438,8 +465,21 @@ function updateReportInfo(){ let list=getFilteredReport(); document.getElementBy
 function downloadFollowupReport(){ let list=getFilteredReport(); if(!list.length){ alert('Belum ada data bro!'); return; } let ws=XLSX.utils.json_to_sheet(list); let wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Followup'); let sum={}; list.forEach(x=>{ if(!sum[x.Cabang]) sum[x.Cabang]={Cabang:x.Cabang,'On Going':0,Pending:0,Done:0,Total:0}; sum[x.Cabang].Total++; sum[x.Cabang][x.Status]++; }); let ws2=XLSX.utils.json_to_sheet(Object.values(sum)); XLSX.utils.book_append_sheet(wb,ws2,'Summary Per Cabang'); XLSX.writeFile(wb,'Audit_Followup_'+(document.getElementById('rCabang').value||'Semua')+'.xlsx'); }
 function changeStatus(idx, newStatus){
   followups[idx].Status = newStatus;
-  localStorage.setItem('followups', JSON.stringify(followups));
-  renderFollowup();
+ // SIMPEN KE SHEET
+async function simpanFollowup(data){
+  await fetch(SHEET_URL, {
+    method: "POST",
+    headers: {"Content-Type":"text/plain"},
+    body: JSON.stringify({action:"simpanFollowup", data:data})
+  })
+}
+
+// BACA DARI SHEET PAS HALAMAN DIBUKA
+async function loadFollowup(){
+  let res = await fetch(SHEET_URL + "?action=loadFollowup")
+  let data = await res.json()
+  console.log(data)
+  // tampilin data ke tabel followup
 }
 function renderFollowup(){
  let ft=document.getElementById('filterTahun') ? document.getElementById('filterTahun').value : '', fc=document.getElementById('filterCabang').value, fs=document.getElementById('filterStatus').value;

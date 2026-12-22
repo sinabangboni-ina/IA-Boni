@@ -1,631 +1,1078 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BON_BON IA APPLICATION - HOME SEJAJAR</title><script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BON_BON IA - Sistem Audit Internal</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f1f5f9;color:#0f172a;min-height:100vh}
+body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:#f1f5f9;color:#0f172a}
+.sidebar{position:fixed;left:0;top:0;width:240px;height:100vh;background:#0b1220;color:#fff;padding:18px 14px;display:flex;flex-direction:column;z-index:10}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:22px;padding:4px 6px;cursor:pointer}
+.brand:hover{opacity:.85}
+.logo{width:38px;height:38px;background:#6366f1;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#fff;flex-shrink:0}
+.brand b{font-size:16px;display:block;line-height:1}
+.brand small{color:#94a3b8;font-size:12px}
+.menu{display:flex;flex-direction:column;gap:8px}
+.menu button{text-align:left;background:transparent;border:0;color:#cbd5e1;padding:12px 14px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer}
+.menu button.active{background:#4f46e5;color:#fff}
+.menu button:hover{background:#1e293b;color:#fff}
+.logout{margin-top:auto;width:100%;padding:12px;border-radius:10px;border:1px solid #334155;background:transparent;color:#cbd5e1;cursor:pointer;font-weight:600}
+.main{margin-left:240px;padding:26px 28px;max-width:1200px}
+.page{display:none}.page.active{display:block}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.head h1{margin:0;font-size:24px}.head p{margin:6px 0 0;color:#64748b;font-size:13px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{padding:10px 16px;border-radius:9px;border:0;font-weight:700;cursor:pointer;font-size:13px}
+.btn-gray{background:#e2e8f0;color:#0f172a}.btn-green{background:#059669;color:#fff}.btn-purple{background:#4f46e5;color:#fff}.btn-red{background:#fee2e2;color:#b91c1c}
+.card{background:#fff;border-radius:14px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:16px}
+.card label{font-size:13px;color:#334155}
+.row{display:flex;gap:10px;margin-top:12px}
+.row input{flex:1;padding:12px 14px;border:1px solid #e2e8f0;border-radius:9px;font-size:13px;outline:none}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px}
+.stat{background:#fff;border-radius:14px;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.stat small{color:#64748b;font-size:12px}.stat b{display:block;font-size:28px;margin-top:8px}
+.red{color:#e11d48}.green{color:#059669}
+.empty{background:#fff;border-radius:14px;padding:22px;text-align:center;color:#94a3b8;font-size:13px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+table{width:100%;min-width:600px;border-collapse:collapse;font-size:13px;background:#fff}
+th,td{padding:10px 12px;border-bottom:1px solid #f1f5f9;text-align:left;vertical-align:top}
+th{background:#f8fafc}tr.dup td{background:#fff1f2}
+.badge{background:#fff1f2;color:#e11d48;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700}
+.ta-wrap{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.ta-btn{padding:9px 14px;border-radius:20px;border:1px solid #e2e8f0;background:#fff;font-weight:700;font-size:12px;cursor:pointer}
+.ta-btn.active{background:#0b4d2e;color:#fff;border-color:#0b4d2e}
+.inp{width:100%;padding:11px 12px;border:1px solid #e2e8f0;border-radius:9px;font-size:13px;outline:none}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.span3{grid-column:span 3}.span2{grid-column:span 2}
+.portal-modal{position:fixed;inset:0;background:rgba(15,23,42,.93);z-index:9999;display:none;overflow:hidden;padding:0}
+.portal-modal.open{display:flex;animation:fadeIn .3s ease}
+.portal-box{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding:10px 12px;margin:0;border-radius:0;position:relative;animation:slideUp .35s ease;background:radial-gradient(circle at 82% 8%,rgba(250,204,21,.28),transparent 26%),linear-gradient(180deg,#e0f2fe 0%,#f0fdf4 42%,#dbeafe 100%)}
+.portal-box>*{position:relative;z-index:1}
+.portal-box>.cover-decor{position:absolute;z-index:0}
+.portal-head{flex-shrink:0}
+.portal-box h2{font-size:clamp(16px,4vw,20px) !important}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulseLogo{0%{transform:scale(1)}50%{transform:scale(1.09)}100%{transform:scale(1)}}
+@keyframes growY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes growX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes coinFloat{0%,100%{transform:translateY(0) rotateY(0deg) scale(1)}50%{transform:translateY(-6px) rotateY(180deg) scale(1.15)}}
+@keyframes coverFloat{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-14px) rotate(10deg)}}
+@keyframes billFloat{0%,100%{transform:translateY(0) rotate(-12deg)}50%{transform:translateY(-10px) rotate(-6deg)}}
+@keyframes miniBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes drawLine{to{stroke-dashoffset:0}}
+@keyframes candlePulse{from{opacity:.65}to{opacity:1}}
+.logo-anim-wrap{position:relative;width:58px;height:58px;flex-shrink:0}
+.logo-core{position:absolute;inset:9px;background:#4f46e5;border-radius:12px;color:#fff;font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center;z-index:2;animation:pulseLogo 1.6s infinite}
+.coin{position:absolute;width:21px;height:21px;border-radius:50%;background:#fbbf24;border:1.5px solid #d97706;color:#92400e;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:3;animation:coinFloat 2.4s ease-in-out infinite}
+.coin.c1{left:-3px;top:1px}
+.coin.c2{right:-3px;top:5px;animation-delay:.7s}
+.coin.c3{left:14px;bottom:-3px;animation-delay:1.3s}
+.fin-mini{position:absolute;right:-5px;bottom:-5px;width:38px;height:22px;z-index:4;animation:miniBob 2.2s ease-in-out infinite}
+.logo-anim-wrap.sm{width:48px;height:48px}
+.logo-anim-wrap.sm .logo-core{inset:7px;font-size:18px;border-radius:10px}
+.logo-anim-wrap.sm .coin{width:17px;height:17px;font-size:7px;border-width:1px}
+.logo-anim-wrap.sm .fin-mini{width:30px;height:18px;right:-4px;bottom:-4px}
+.ojk-banner{flex-shrink:0;height:clamp(60px,18dvh,100px);border-radius:14px;overflow:hidden;margin-top:8px;box-shadow:0 4px 14px rgba(15,23,42,.35);border:2px solid rgba(255,255,255,.7);background:#0f172a}
+.ojk-banner svg{width:100%;height:100%;display:block}
+.chart-line{stroke-dasharray:1000;stroke-dashoffset:1000;animation:drawLine 3s ease forwards}
+.candle{animation:candlePulse 1.6s ease-in-out infinite alternate}
+.fin-coin{animation:miniBob 2.4s ease-in-out infinite}
+.cover-decor{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.cover-coin{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fde68a,#f59e0b);border:2px solid #b45309;color:#92400e;font-weight:800;display:flex;align-items:center;justify-content:center;opacity:.45;animation:coverFloat 5s ease-in-out infinite}
+.cover-coin.dollar{background:radial-gradient(circle at 35% 35%,#bbf7d0,#22c55e);border-color:#166534;color:#14532d}
+.cover-bill{position:absolute;border:2px dashed rgba(4,120,87,.55);background:rgba(16,185,129,.13);color:#047857;border-radius:8px;padding:6px 14px;font-weight:800;opacity:.55;animation:billFloat 6s ease-in-out infinite}
+.cover-bill.dollar{border-color:rgba(22,101,52,.6);background:rgba(34,197,94,.15);color:#166534}
+.portal-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1.35fr 1fr .9fr;gap:10px;margin-top:10px}
+.portal-grid>.card{margin:0;padding:10px 12px;display:flex;flex-direction:column;min-height:0;overflow:hidden;background:rgba(255,255,255,.86)}
+.portal-grid>.card>b{font-size:clamp(11px,1.3vw,13px);line-height:1.25}
+.chart-box{flex:1;min-height:0;margin-top:6px;display:flex;flex-direction:column}
+.portal-stat{flex-shrink:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.pstat{background:rgba(255,255,255,.88);border:1px solid #e2e8f0;border-radius:12px;padding:5px 8px;text-align:center}
+.pstat b{display:block;font-size:clamp(14px,1.6vw,18px);color:#4f46e5}
+.pstat small{color:#64748b;font-size:10px}
+.vbars{flex:1;height:auto;min-height:0;display:flex;align-items:flex-end;gap:6px;padding-top:14px;border-bottom:2px solid #e2e8f0}
+.vcol{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.vbar-fill{width:68%;max-width:46px;min-height:3px;border-radius:6px 6px 0 0;animation:growY 1s ease;transform-origin:bottom}
+.vval{font-size:12px;font-weight:800;margin-bottom:3px}
+.vlab{font-size:10px;color:#64748b;margin-top:5px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.gwrap{flex:1;height:auto;min-height:0;display:flex;align-items:flex-end;gap:8px;padding-top:14px;border-bottom:2px solid #e2e8f0}
+.gcol{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.gbars{display:flex;align-items:flex-end;gap:2px;height:72%;width:100%;justify-content:center}
+.gbar{flex:1;min-width:4px;max-width:14px;border-radius:6px 6px 0 0;animation:growY 1s ease;transform-origin:bottom}
+.legend{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:11px;color:#334155;margin-top:5px;flex-shrink:0}
+.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.stack-row{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12px;min-height:0}
+.stack-label{flex:0 1 38%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stack{flex:1;min-width:0;display:flex;height:18px;border-radius:7px;overflow:hidden;background:#e2e8f0;animation:growX 1.1s ease;transform-origin:left}
+.seg{display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;height:100%}
+.bar-row{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12px;flex-wrap:nowrap;min-width:0}
+.bar-row span{flex:0 1 84px !important;width:auto !important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-row b{flex-shrink:0}
+.bar-track{flex:1;min-width:30px;height:12px;background:#e2e8f0;border-radius:20px;overflow:hidden}
+.bar-fill{height:100%;border-radius:20px;animation:growX 1.2s ease;transform-origin:left}
+.svg-box{flex:1;min-height:56px;width:100%}
+.svg-box svg{width:100%;height:100%;display:block}
+.portal-box>.card{flex-shrink:0;margin-top:10px !important;margin-bottom:0 !important;padding:10px 12px;background:rgba(255,255,255,.86)}
+#portalBars{margin-top:6px;overflow:hidden}
+#portalKet{font-size:11px;margin:6px 0 0}
+.tt-detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:12px}
+.tt-detail-grid small{color:#64748b;font-size:12px}
+.tt-detail-grid div div{font-weight:700;margin-top:4px;font-size:13px}
+@media(min-width:900px){
+.portal-box{padding:14px 18px}
+.bar-row span{flex-basis:150px !important}
+.stack-label{flex-basis:160px}
+}
+@media(min-width:1600px){.portal-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1.35fr 1fr}}
+@media(max-width:640px){
+.portal-box{padding:8px}
+.portal-grid{gap:8px}
+.portal-grid>.card{padding:8px}
+.pstat{padding:5px 6px}
+}
+@media(max-width:768px){.sidebar{width:74px}.brand div{display:none}.menu button{font-size:10px;text-align:center;padding:10px 4px}.main{margin-left:74px;padding:16px}.stats{grid-template-columns:1fr}.row{flex-direction:column}.grid3{grid-template-columns:1fr}.span3,.span2{grid-column:span 1}}
+@media(max-width:480px){.head h1{font-size:20px}.btn{padding:9px 12px}.portal-grid{gap:6px}.ojk-banner{height:clamp(70px,14dvh,110px)}.stat b{font-size:22px}.main{padding:12px}}
 </style>
 </head>
 <body>
-<!-- LOGIN BON_BON -->
-<div id="loginPage" style="position:fixed; inset:0; background:#0f172a; z-index:99999; display:flex; align-items:center; justify-content:center; font-family:sans-serif; pointer-events:auto;">
-  <div style="background:white; padding:30px; border-radius:16px; width:320px; text-align:center; position:relative; z-index:100000; pointer-events:auto;">
-    <h2 style="margin:0;">BON - BON IA</h2>
-    <p style="color:#64748b; font-size:13px;">Login Tim Audit</p>
-    <input id="userInput" placeholder="Username" style="width:100%; padding:12px; margin:8px 0; border-radius:8px; border:1px solid #ddd; box-sizing:border-box; pointer-events:auto;">
-    <input id="passInput" type="password" placeholder="Password" style="width:100%; padding:12px; margin:8px 0; border-radius:8px; border:1px solid #ddd; box-sizing:border-box; pointer-events:auto;">
-    <button onclick="checkLogin()" style="width:100%; padding:12px; background:#2563eb; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; pointer-events:auto; position:relative; z-index:100001;">MASUK</button>
-    <p id="loginError" style="color:red; font-size:13px; display:none;">Username / Password salah!</p>
-  </div>
+
+<div id="loginPage" style="position:fixed;inset:0;background:#0f172a;z-index:999;display:flex;align-items:center;justify-content:center;padding:16px">
+<div style="background:#fff;padding:28px;border-radius:16px;width:340px;max-width:100%;text-align:center">
+<div style="display:flex;justify-content:center;margin-bottom:10px;cursor:pointer" onclick="bukaPortal()" title="Klik untuk grafik">
+<div class="logo-anim-wrap">
+<div class="logo-core">B</div>
+<span class="coin c1">Rp</span><span class="coin c2">$</span><span class="coin c3">Rp</span>
+<span class="fin-mini"><svg viewBox="0 0 48 24" width="100%" height="100%"><polyline points="4,18 14,12 20,15 30,7 44,3" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="17" r="6" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/><text x="12" y="20" text-anchor="middle" font-size="7" font-weight="800" fill="#92400e" style="font-family:Arial">Rp</text><circle cx="36" cy="16" r="6" fill="#22c55e" stroke="#166534" stroke-width="1.5"/><text x="36" y="19" text-anchor="middle" font-size="8" font-weight="800" fill="#ffffff" style="font-family:Arial">$</text></svg></span>
+</div>
+</div>
+<h2 style="margin:0;cursor:pointer" onclick="bukaPortal()">BON_BON IA</h2>
+<p style="color:#64748b;font-size:13px;margin:6px 0 14px">Login Tim Audit</p>
+<input id="userInput" class="inp" placeholder="Username" style="margin:6px 0">
+<input id="passInput" type="password" class="inp" placeholder="Password" style="margin:6px 0">
+<button onclick="checkLogin()" style="width:100%;padding:12px;background:#4f46e5;color:#fff;border:0;border-radius:9px;font-weight:700;cursor:pointer;margin-top:6px">MASUK</button>
+<p id="loginError" style="color:red;font-size:13px;display:none;margin-top:10px">Username / Password salah</p>
+<p style="color:#94a3b8;font-size:11px;margin-top:12px">Coba: boni / 12345. Klik BON_BON IA untuk grafik.</p>
+</div>
+</div>
+
+<div id="portalModal" class="portal-modal" onclick="if(event.target===this)tutupPortal()">
+<div class="portal-box">
+<div class="cover-decor" aria-hidden="true">
+<span class="cover-coin" style="width:52px;height:52px;font-size:17px;top:7%;left:3%">Rp</span>
+<span class="cover-coin" style="width:38px;height:38px;font-size:13px;top:58%;left:1.5%;animation-delay:1.2s">Rp</span>
+<span class="cover-coin" style="width:46px;height:46px;font-size:15px;top:34%;right:4%;animation-delay:2s">Rp</span>
+<span class="cover-coin" style="width:34px;height:34px;font-size:12px;bottom:6%;right:22%;animation-delay:.6s">Rp</span>
+<span class="cover-coin dollar" style="width:40px;height:40px;font-size:18px;top:18%;right:8%;animation-delay:.9s">$</span>
+<span class="cover-bill" style="top:44%;left:44%">Rp 100.000</span>
+<span class="cover-bill" style="bottom:3%;right:34%;animation-delay:2.4s">Rp 50.000</span>
+<span class="cover-bill dollar" style="top:66%;left:38%;animation-delay:1.6s">$100</span>
+</div>
+<div class="portal-head" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+<div style="display:flex;gap:12px;align-items:center">
+<div class="logo-anim-wrap">
+<div class="logo-core">B</div>
+<span class="coin c1">Rp</span><span class="coin c2">$</span><span class="coin c3">Rp</span>
+<span class="fin-mini"><svg viewBox="0 0 48 24" width="100%" height="100%"><polyline points="4,18 14,12 20,15 30,7 44,3" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="17" r="6" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/><text x="12" y="20" text-anchor="middle" font-size="7" font-weight="800" fill="#92400e" style="font-family:Arial">Rp</text><circle cx="36" cy="16" r="6" fill="#22c55e" stroke="#166534" stroke-width="1.5"/><text x="36" y="19" text-anchor="middle" font-size="8" font-weight="800" fill="#ffffff" style="font-family:Arial">$</text></svg></span>
+</div>
+<div>
+<h2 style="margin:0;font-size:20px">BON_BON IA</h2>
+<p style="margin:4px 0 0;color:#64748b;font-size:13px"></p>
+</div>
+</div>
+<button class="btn btn-red" onclick="tutupPortal()">Tutup X</button>
+</div>
+<div class="ojk-banner" aria-hidden="true">
+<svg viewBox="0 0 1200 180" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="finBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset=".55" stop-color="#164e63"/><stop offset="1" stop-color="#14532d"/></linearGradient>
+<pattern id="finGrid" width="100" height="45" patternUnits="userSpaceOnUse"><path d="M100 0H0V45" fill="none" stroke="#ffffff" stroke-width="1" opacity=".12"/></pattern>
+</defs>
+<rect width="1200" height="180" fill="url(#finBg)"/>
+<rect width="1200" height="180" fill="url(#finGrid)"/>
+<path d="M85 28 L135 46 V92 Q135 132 85 152 Q35 132 35 92 V46 Z" fill="rgba(255,255,255,.08)" stroke="#facc15" stroke-width="5"/>
+<text x="85" y="96" text-anchor="middle" font-size="28" font-weight="800" fill="#ffffff" style="font-family:Arial">OJK</text>
+<text x="155" y="84" font-size="18" font-weight="800" fill="#ffffff" style="font-family:Arial">OJK</text>
+<text x="157" y="108" font-size="11" fill="#bae6fd" style="font-family:Arial">Terdaftar dan Diawasi Otoritas Jasa Keuangan</text>
+<rect x="155" y="120" width="235" height="25" rx="12" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.35)"/>
+<text x="272" y="137" text-anchor="middle" font-size="13" fill="#e0f2fe" style="font-family:Arial"></text>
+<line x1="400" y1="148" x2="925" y2="148" stroke="#ffffff" stroke-width="2" opacity=".4"/>
+<g stroke-width="3">
+<line class="candle" x1="439" y1="100" x2="439" y2="144" stroke="#22c55e"/><rect class="candle" x="430" y="108" width="18" height="28" fill="#22c55e"/>
+<line class="candle" x1="484" y1="84" x2="484" y2="134" stroke="#22c55e"/><rect class="candle" x="475" y="92" width="18" height="34" fill="#22c55e"/>
+<line class="candle" x1="529" y1="92" x2="529" y2="130" stroke="#ef4444"/><rect class="candle" x="520" y="100" width="18" height="22" fill="#ef4444"/>
+<line class="candle" x1="574" y1="70" x2="574" y2="122" stroke="#22c55e"/><rect class="candle" x="565" y="78" width="18" height="36" fill="#22c55e"/>
+<line class="candle" x1="619" y1="78" x2="619" y2="118" stroke="#ef4444"/><rect class="candle" x="610" y="86" width="18" height="24" fill="#ef4444"/>
+<line class="candle" x1="664" y1="56" x2="664" y2="106" stroke="#22c55e"/><rect class="candle" x="655" y="64" width="18" height="34" fill="#22c55e"/>
+<line class="candle" x1="709" y1="46" x2="709" y2="92" stroke="#22c55e"/><rect class="candle" x="700" y="54" width="18" height="30" fill="#22c55e"/>
+<line class="candle" x1="754" y1="34" x2="754" y2="78" stroke="#22c55e"/><rect class="candle" x="745" y="42" width="18" height="28" fill="#22c55e"/>
+</g>
+<polyline class="chart-line" points="420,118 470,98 515,108 560,82 605,90 650,66 695,56 740,44 790,36 880,28" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<g fill="#0f172a" stroke="#f59e0b" stroke-width="3"><circle cx="560" cy="82" r="6"/><circle cx="695" cy="56" r="6"/><circle cx="880" cy="28" r="7"/></g>
+<rect x="778" y="10" width="185" height="36" rx="10" fill="#052e16" stroke="#22c55e" stroke-width="2"/>
+<text x="870" y="35" text-anchor="middle" font-size="19" font-weight="800" fill="#4ade80" style="font-family:Arial">IHSG 7.850 ▲</text>
+<g transform="translate(982 16) rotate(-6)">
+<rect width="195" height="74" rx="10" fill="#0284c7" stroke="#e0f2fe" stroke-width="2"/>
+<rect x="10" y="10" width="175" height="54" rx="6" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 4" opacity=".85"/>
+<text x="97" y="47" text-anchor="middle" font-size="23" font-weight="800" fill="#ffffff" style="font-family:Arial">Rp 100.000</text>
+</g>
+<g transform="translate(998 94) rotate(4)">
+<rect width="185" height="68" rx="10" fill="#86efac" stroke="#166534" stroke-width="2"/>
+<rect x="10" y="10" width="165" height="48" rx="6" fill="none" stroke="#14532d" stroke-width="2" stroke-dasharray="6 4" opacity=".8"/>
+<text x="92" y="45" text-anchor="middle" font-size="27" font-weight="800" fill="#14532d" style="font-family:Arial">$100</text>
+</g>
+<g class="fin-coin"><circle cx="972" cy="148" r="21" fill="#fbbf24" stroke="#92400e" stroke-width="3"/><text x="972" y="155" text-anchor="middle" font-size="14" font-weight="800" fill="#92400e" style="font-family:Arial">Rp</text></g>
+<g class="fin-coin" style="animation-delay:.8s"><circle cx="1042" cy="154" r="19" fill="#22c55e" stroke="#166534" stroke-width="3"/><text x="1042" y="161" text-anchor="middle" font-size="17" font-weight="800" fill="#ffffff" style="font-family:Arial">$</text></g>
+<text x="24" y="170" font-size="13" fill="#94a3b8" style="font-family:Arial">USD/IDR 15.850 • Emas Rp 1.450.000/gr • Obligasi 6,85%</text>
+</svg>
+</div>
+<div class="portal-stat">
+<div class="pstat"><small>Total Temuan</small><b id="pTotal">0</b></div>
+<div class="pstat"><small>On Going</small><b id="pOnGoing" style="color:#f59e0b">0</b></div>
+<div class="pstat"><small>Pending</small><b id="pPending" style="color:#e11d48">0</b></div>
+<div class="pstat"><small>Done</small><b id="pDone" style="color:#059669">0</b></div>
+</div>
+<div class="portal-grid">
+<div class="card" style="margin:0"><b style="font-size:13px">1. Total Temuan per Tahun</b><div class="chart-box" id="gTotalTahun"></div></div>
+<div class="card" style="margin:0"><b style="font-size:13px">2. Total Causes (4 Causes) per Tahun</b><div class="chart-box" id="gCauses4"></div></div>
+<div class="card" style="margin:0"><b style="font-size:13px">3. Trend Temuan 5 Tahun Terakhir</b><div class="chart-box" id="gTren5"></div></div>
+<div class="card" style="margin:0"><b style="font-size:13px">4. Trend per Bulan Tahun Berjalan</b><div class="chart-box" id="gBulanan"></div></div>
+<div class="card" style="margin:0"><b style="font-size:13px">5. Total Rekomendasi dengan Status</b><div class="chart-box" id="gRekomStatus"></div></div>
+<div class="card" style="margin:0"><b style="font-size:13px">6. Progres Penyelesaian Rekomendasi</b><div class="chart-box" id="gProgres"></div></div>
+</div>
+<div class="card" style="margin-top:16px;margin-bottom:0">
+<b style="font-size:13px">Progress Penyelesaian per Rekomendasi</b>
+<div id="portalBars" style="margin-top:10px"></div>
+<p id="portalKet" style="font-size:12px;color:#94a3b8;margin:10px 0 0"></p>
+</div>
+</div>
+</div>
+
+<div id="app" style="display:none">
+<div class="sidebar">
+<div class="brand" onclick="bukaPortal()" title="Klik untuk grafik Internal Audit Pembiayaan">
+<div class="logo-anim-wrap sm">
+<div class="logo-core">B</div>
+<span class="coin c1">Rp</span><span class="coin c2">$</span><span class="coin c3">Rp</span>
+<span class="fin-mini"><svg viewBox="0 0 48 24" width="100%" height="100%"><polyline points="4,18 14,12 20,15 30,7 44,3" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="17" r="6" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/><text x="12" y="20" text-anchor="middle" font-size="7" font-weight="800" fill="#92400e" style="font-family:Arial">Rp</text><circle cx="36" cy="16" r="6" fill="#22c55e" stroke="#166534" stroke-width="1.5"/><text x="36" y="19" text-anchor="middle" font-size="8" font-weight="800" fill="#ffffff" style="font-family:Arial">$</text></svg></span>
+</div>
+<div><b>BON_BON IA</b></div>
+</div>
+<div class="menu">
+<button id="m-caat" class="active" onclick="openPage('caat')">CAAT</button>
+<button id="m-timetable" onclick="openPage('timetable')">TIMETABLE</button>
+<button id="m-report" onclick="openPage('report')">REPORT</button>
+<button id="m-followup" onclick="openPage('followup')">AUDIT FOLLOWUP</button>
+</div>
+<button class="logout" onclick="logout()">Logout</button>
+</div>
+
+<div class="main">
+
+<div id="page-caat" class="page active">
+<div class="head">
+<div><h1>CAAT</h1><p id="caatSub">Urutan: Kode Cabang, Periode Data, baru Kode CAAT.</p></div>
+<div class="actions"><button class="btn btn-gray" onclick="muatSampel()">Muat Data Sampel</button><button class="btn btn-green" onclick="if(cekLanjutCAAT())downloadExcelTA(TA_AKTIF,RAW)">Download Excel (.xlsx)</button></div>
+</div>
+<div class="card" style="border:2px solid #4f46e5">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+<select id="cab2W" class="inp" onchange="pilihCab('2W',this.value)"><option value="">Pilih Kode Cabang 2W</option></select>
+<select id="cab4W" class="inp" onchange="pilihCab('4W',this.value)"><option value="">Pilih Kode Cabang 4W</option></select>
+</div>
+</div>
+<div class="card" style="border:2px solid #059669">
+<b style="font-size:13px;color:#059669">LANGKAH 2: PERIODE DATA</b>
+<div class="grid3" style="margin-top:10px">
+<label style="font-size:12px">Dari Tanggal<input id="caatDari" type="date" class="inp" min="2005-01-01" value="2005-01-01" onchange="applyCAATFilter()" style="margin-top:6px"></label>
+<label style="font-size:12px">Sampai Tanggal<input id="caatSampai" type="date" class="inp" min="2005-01-01" onchange="applyCAATFilter()" style="margin-top:6px"></label>
+</div>
+<p style="font-size:12px;color:#64748b;margin:8px 0 0">Periode mulai dari 2005 sampai tanggal yang dipilih di Sampai.</p>
+</div>
+<div class="card">
+<b style="font-size:13px">LANGKAH 3: KODE CAAT</b>
+<p style="font-size:12px;color:#64748b;margin:6px 0 10px">Klik kode TA, data dari Google Sheet langsung diolah pakai cabang dan periode di atas, duplikat dibuang, terus otomatis download Excel dengan nama sesuai kode, contoh TA-1.xlsx.</p>
+<div class="ta-wrap" id="taCaat"></div>
+<div id="taCaatDetail" style="color:#334155;font-size:13px">Belum pilih TA.</div>
+</div>
+<div class="card">
+<label>Link Google Sheet (pastikan akses diset: Anyone with the link can view)</label>
+<div class="row"><input id="sheetUrl" placeholder="https://docs.google.com/spreadsheets/d/ID_SHEET/edit#gid=0"><button class="btn btn-purple" onclick="if(cekLanjutCAAT())tarikSheet(true)">Tarik dan Proses Data</button></div>
+</div>
+<div class="stats">
+<div class="stat"><small>Total Baris Data (sesudah filter)</small><b id="stTotal">0</b></div>
+<div class="stat"><small>Terdeteksi Duplikat</small><b id="stDup" class="red">0</b></div>
+<div class="stat"><small>Data Unik / Valid</small><b id="stUnik" class="green">0</b></div>
+</div>
+<div id="hasil"><div class="empty">Belum ada data. Selesaikan Langkah 1 dan 2 dulu, tempel link Sheet atau Muat Sampel, baru klik Kode CAAT di Langkah 3.</div></div>
+</div>
+
+<div id="page-timetable" class="page">
+<div class="head"><div><h1>TIMETABLE</h1><p>Klik kode TA atau baris tabelnya, view detailnya tampil di bawah</p></div></div>
+<div class="ta-wrap" id="taTt"></div>
+<div class="card" id="ttDetail"></div>
+<div class="card" style="padding:0;overflow:auto"><div id="ttIsi"></div></div>
+</div>
+
+<div id="page-report" class="page">
+<div class="head"><div><h1>REPORT</h1><p>Input temuan audit, semua user bisa edit</p></div></div>
+<div class="card">
+<b style="font-size:13px">Input Report</b>
+<div class="grid3" style="margin-top:10px">
+<input id="rTahun" class="inp" placeholder="Tahun cth: 2026">
+<select id="rBulan" class="inp">
+<option value="">Pilih Bulan</option>
+<option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option><option value="4">April</option>
+<option value="5">Mei</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">Agustus</option>
+<option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+</select>
+<input id="rArea" class="inp" placeholder="Area cth: Operasional">
+<input id="rCabang" class="inp" placeholder="Cabang cth: 1001">
+<input id="rJudul" class="inp span3" placeholder="Judul Temuan">
+<input id="rCauses" class="inp span2" placeholder="Causes. Pakai 4 causes yang sama biar grafik rapi">
+<input id="rPelaku" class="inp" placeholder="Pelaku">
+</div>
+<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn btn-purple" id="btnReport" onclick="simpanReport()">Simpan Report</button>
+<button class="btn btn-gray" onclick="batalReport()">Batal</button>
+</div>
+</div>
+<div class="card">
+<b style="font-size:13px">Summary Report per Causes per Tahun</b>
+<div class="grid3" style="margin-top:10px">
+<select id="fltRTahun" class="inp" onchange="renderReport()"><option value="">Semua Tahun</option></select>
+<select id="fltRArea" class="inp" onchange="renderReport()"><option value="">Semua Area</option></select>
+<select id="fltRCabang" class="inp" onchange="renderReport()"><option value="">Semua Cabang</option></select>
+</div>
+<div id="summaryReport" style="margin-top:12px;font-size:13px;color:#334155;line-height:1.7"></div>
+<button class="btn btn-gray" style="margin-top:10px" onclick="resetFilterReport()">Reset Filter</button>
+<button class="btn btn-green" style="margin-top:10px;margin-left:8px" onclick="downloadReportExcel()">Download Excel (sesuai filter)</button>
+</div>
+<div id="reportIsi"></div>
+</div>
+
+<div id="page-followup" class="page">
+<div class="head"><div><h1>AUDIT FOLLOWUP</h1><p>Input followup, semua user bisa edit, status bisa diubah</p></div></div>
+<div class="card">
+<b style="font-size:13px">Input Audit Followup</b>
+<div class="grid3" style="margin-top:10px">
+<input id="fTahun" class="inp" placeholder="Tahun cth: 2026">
+<input id="fArea" class="inp" placeholder="Area">
+<input id="fCabang" class="inp" placeholder="Cabang">
+<input id="fJudul" class="inp span3" placeholder="Judul Temuan">
+<input id="fCauses" class="inp span3" placeholder="Causes">
+<input id="fPIC" class="inp" placeholder="PIC">
+<input id="fRekom" class="inp" placeholder="Rekomendasi">
+<select id="fStatus" class="inp"><option value="On Going">On Going</option><option value="Pending">Pending</option><option value="Done">Done</option></select>
+<input id="fAction" class="inp span2" placeholder="Action Plan">
+<input id="fHarus" class="inp" placeholder="Yang harus dilakukan">
+<input id="fBukti" class="inp span3" placeholder="Bukti, isi link atau nama file bukti">
+</div>
+<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn btn-purple" id="btnFU" onclick="simpanFU()">Simpan Followup</button>
+<button class="btn btn-gray" onclick="batalFU()">Batal</button>
+</div>
+</div>
+<div class="card">
+<b style="font-size:13px">Summary Followup per Rekomendasi</b>
+<div class="grid3" style="margin-top:10px">
+<select id="fltFTahun" class="inp" onchange="renderFU()"><option value="">Semua Tahun</option></select>
+<select id="fltFArea" class="inp" onchange="renderFU()"><option value="">Semua Area</option></select>
+<select id="fltFCabang" class="inp" onchange="renderFU()"><option value="">Semua Cabang</option></select>
+</div>
+<div id="summaryFU" style="margin-top:12px;font-size:13px;color:#334155;line-height:1.7"></div>
+<button class="btn btn-gray" style="margin-top:10px" onclick="resetFilterFU()">Reset Filter</button>
+<button class="btn btn-green" style="margin-top:10px;margin-left:8px" onclick="downloadFollowupExcel()">Download Excel (sesuai filter)</button>
+</div>
+<div id="followupIsi"></div>
+</div>
+
+</div>
 </div>
 
 <script>
-const USERS = {
-  "audit01": "12345",
-  "audit02": "12345",
-  "boni": "12345"
-};
+var USERS={"audit01":"12345","audit02":"12345","boni":"12345","admin":"12345"};
+var TA=[
+{kode:"TA-1",nama:"Perencanaan Audit",obj:"Susun rencana dan jadwal",assert:"Completeness",kriteria:"Dokumen belum lengkap",data:"Program audit, timetable"},
+{kode:"TA-2",nama:"Kas dan Bank",obj:"Cek kas opname",assert:"Existence",kriteria:"Selisih kas",data:"Kas opname, mutasi bank"},
+{kode:"TA-3",nama:"Piutang",obj:"Cek aging piutang",assert:"Valuation",kriteria:"Piutang overdue",data:"Aging piutang"},
+{kode:"TA-4",nama:"Persediaan",obj:"Cek stock opname",assert:"Existence",kriteria:"Selisih stock",data:"Stock opname, kartu stok"},
+{kode:"TA-5",nama:"Aset Tetap",obj:"Cek aset tetap",assert:"Rights",kriteria:"Aset tidak ditemukan",data:"Register aset"},
+{kode:"TA-6",nama:"Hutang",obj:"Cek hutang dagang",assert:"Completeness",kriteria:"Hutang tidak tercatat",data:"Hutang dagang"},
+{kode:"TA-7",nama:"Pendapatan",obj:"Cek penjualan",assert:"Occurrence",kriteria:"Transaksi fiktif",data:"Sales, invoice"},
+{kode:"TA-8",nama:"Beban Operasional",obj:"Cek beban operasional",assert:"Accuracy",kriteria:"Beban tidak wajar",data:"Bukti beban"},
+{kode:"TA-9",nama:"Payroll",obj:"Cek gaji karyawan",assert:"Accuracy",kriteria:"Gaji dobel",data:"Payroll, absensi"},
+{kode:"TA-10",nama:"Pelaporan",obj:"Susun laporan audit",assert:"Presentation",kriteria:"Laporan telat",data:"Draft laporan"}
+];
+var TA_AKTIF="TA-1";
+var RAW=[];
+var RAW_ALL=[];
+var reportData=[];
+var fuData=[];
+try{reportData=JSON.parse(localStorage.getItem('reportData')||'[]');}catch(e){reportData=[];}
+try{fuData=JSON.parse(localStorage.getItem('fuData')||'[]');}catch(e){fuData=[];}
+var editReport=-1;
+var editFU=-1;
+
 function checkLogin(){
-  let u = document.getElementById('userInput').value.trim();
-  let p = document.getElementById('passInput').value.trim();
-  if(USERS[u] && USERS[u] === p){
-    document.getElementById('loginPage').style.display = 'none';
-  } else {
-    document.getElementById('loginError').style.display = 'block';
-  }
+var u=document.getElementById('userInput').value.trim();
+var p=document.getElementById('passInput').value.trim();
+if(USERS[u]&&USERS[u]===p){
+document.getElementById('loginPage').style.display='none';
+document.getElementById('app').style.display='block';
+var lbl=document.getElementById('userLabel');
+if(lbl)lbl.textContent=u;
+try{isiCabangCAAT();}catch(e){}
+try{isiSampaiHariIni();}catch(e){}
+try{renderTA();}catch(e){}
+try{renderReport();}catch(e){}
+try{renderFU();}catch(e){}
+bukaPortal();
+}else{
+document.getElementById('loginError').style.display='block';
+}
+}
+document.getElementById('passInput').addEventListener('keydown',function(e){
+if(e.key==='Enter')checkLogin();
+});
+function logout(){
+document.getElementById('app').style.display='none';
+document.getElementById('loginPage').style.display='flex';
+document.getElementById('passInput').value='';
 }
 function openPage(id){
-  document.querySelectorAll('.container .box').forEach(p=>{
-    p.classList.remove('active');
-    p.style.display='none';
-  });
-  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
-  var el = document.getElementById('page-'+id);
-  if(el){
-    el.classList.add('active');
-    el.style.display='block';
-  }
-  var btn = document.getElementById('b-'+id);
-  if(btn) btn.classList.add('active');
-  if(id==='followup'){ try{ renderFollowup(); }catch(e){} }
+document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+document.querySelectorAll('.menu button').forEach(function(b){b.classList.remove('active');});
+document.getElementById('page-'+id).classList.add('active');
+document.getElementById('m-'+id).classList.add('active');
+if(id==='report')renderReport();
+if(id==='followup')renderFU();
+if(id==='timetable')renderTimetable();
+}
+function animAngka(id,target){
+var el=document.getElementById(id);
+if(!el)return;
+var cur=0;
+var step=Math.max(1,Math.ceil((target||0)/30));
+var timer=setInterval(function(){
+cur+=step;
+if(cur>=target){cur=target;clearInterval(timer);}
+el.textContent=cur;
+},30);
+}
+function bukaPortal(){
+document.getElementById('portalModal').classList.add('open');
+document.body.style.overflow='hidden';
+renderPortal();
+}
+function tutupPortal(){
+var m=document.getElementById('portalModal');
+if(m)m.classList.remove('open');
+document.body.style.overflow='';
+}
+document.addEventListener('keydown',function(e){
+if(e.key==='Escape')tutupPortal();
+});
+function namaBulan(n){
+var b=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+return b[parseInt(n)-1]||'-';
+}
+function hitung(arr,key){
+var o={};
+arr.forEach(function(d){
+var k=d[key]||'-';
+o[k]=(o[k]||0)+1;
+});
+return o;
+}
+function dataContohPortal(cy){
+var rep=[];
+var totals=[12,18,24,20,28,15];
+var causes=['SDM','Sistem','Dokumentasi','Monitoring'];
+for(var yi=0;yi<6;yi+=1){
+var y=String(cy-5+yi);
+for(var i=0;i<totals[yi];i+=1){
+rep.push({tahun:y,bulan:String((i%12)+1),causes:causes[i%4],cabang:(i%3===0?'1501':'1001')});
+}
+}
+var fu=[
+{rekomendasi:'Perbaiki SOP',status:'Done'},
+{rekomendasi:'Perbaiki SOP',status:'Done'},
+{rekomendasi:'Training SDM',status:'On Going'},
+{rekomendasi:'Training SDM',status:'On Going'},
+{rekomendasi:'Training SDM',status:'Pending'},
+{rekomendasi:'Lengkapi Dokumen',status:'Pending'},
+{rekomendasi:'Lengkapi Dokumen',status:'Pending'},
+{rekomendasi:'Lengkapi Dokumen',status:'Done'},
+{rekomendasi:'Perkuat Monitoring',status:'On Going'},
+{rekomendasi:'Perkuat Monitoring',status:'Done'}
+];
+return {rep:rep,fu:fu};
+}
+function vBarsHTML(labels,values,color){
+var max=Math.max.apply(null,values.concat([1]));
+var h='<div class="vbars">';
+labels.forEach(function(lab,i){
+var v=values[i]||0;
+var pct=v>0?Math.max(6,Math.round(v/max*100)):2;
+h+='<div class="vcol"><div class="vval">'+v+'</div>';
+h+='<div class="vbar-fill" style="height:'+Math.round(pct*0.68)+'%;background:'+color+'"></div>';
+h+='<div class="vlab">'+lab+'</div></div>';
+});
+return h+'</div>';
+}
+function groupedHTML(labels,causes4,matrix,colors){
+var flat=[];
+matrix.forEach(function(row){row.forEach(function(v){flat.push(v);});});
+var max=Math.max.apply(null,flat.concat([1]));
+var h='<div class="gwrap">';
+labels.forEach(function(lab,yi){
+h+='<div class="gcol"><div class="gbars">';
+causes4.forEach(function(c,ci){
+var v=matrix[ci][yi]||0;
+var pct=v>0?Math.max(6,Math.round(v/max*100)):2;
+h+='<div class="gbar" title="'+c+' '+lab+': '+v+'" style="height:'+pct+'%;background:'+colors[ci]+'"></div>';
+});
+h+='</div><div class="vlab">'+lab+'</div></div>';
+});
+h+='</div><div class="legend">';
+causes4.forEach(function(c,ci){
+h+='<span><span class="dot" style="background:'+colors[ci]+'"></span>'+c+'</span>';
+});
+return h+'</div>';
+}
+function lineSVG(labels,values,color){
+var max=Math.max.apply(null,values.concat([1]));
+var W=600,H=190,padL=28,padR=16,padT=22,padB=30;
+var iw=W-padL-padR, ih=H-padT-padB;
+var pts=[];
+values.forEach(function(v,i){
+var x=labels.length===1?padL+iw/2:padL+iw*i/(labels.length-1);
+var y=padT+ih-(v/max)*ih;
+pts.push({x:Math.round(x),y:Math.round(y),v:v});
+});
+var line=pts.map(function(p){return p.x+','+p.y;}).join(' ');
+var s='<div class="svg-box"><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">';
+s+='<line x1="'+padL+'" y1="'+(padT+ih)+'" x2="'+(W-padR)+'" y2="'+(padT+ih)+'" stroke="#e2e8f0" stroke-width="2"/>';
+s+='<polyline points="'+line+'" fill="none" stroke="'+color+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+pts.forEach(function(p,i){
+s+='<circle cx="'+p.x+'" cy="'+p.y+'" r="5" fill="#fff" stroke="'+color+'" stroke-width="3"/>';
+s+='<text x="'+p.x+'" y="'+(p.y-10)+'" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">'+p.v+'</text>';
+s+='<text x="'+p.x+'" y="'+(H-6)+'" text-anchor="middle" font-size="11" fill="#64748b">'+labels[i]+'</text>';
+});
+return s+'</svg></div>';
+}
+function renderPortal(){
+var cy=new Date().getFullYear();
+var contoh=dataContohPortal(cy);
+var portalRep=reportData.length?reportData:contoh.rep;
+var portalFu=fuData.length?fuData:contoh.fu;
+var tahun5=[String(cy-4),String(cy-3),String(cy-2),String(cy-1),String(cy)];
+var bulanLbl=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+var perTahun=hitung(portalRep,'tahun');
+var totalLbl=Object.keys(perTahun).sort();
+if(totalLbl.length===0)totalLbl=tahun5;
+var totalData=totalLbl.map(function(y){return perTahun[y]||0;});
+var tren5Data=tahun5.map(function(y){return perTahun[y]||0;});
+var perCauses=hitung(portalRep,'causes');
+var sortedCauses=Object.keys(perCauses).sort(function(a,b){return perCauses[b]-perCauses[a];});
+var causes4=sortedCauses.slice(0,4);
+['SDM','Sistem','Dokumentasi','Monitoring'].forEach(function(c){
+if(causes4.length<4&&causes4.indexOf(c)===-1)causes4.push(c);
+});
+causes4=causes4.slice(0,4);
+var causesPerTahun=causes4.map(function(c){
+return totalLbl.map(function(y){
+return portalRep.filter(function(d){return (d.causes||'-')===c&&String(d.tahun)===String(y);}).length;
+});
+});
+var bulananData=[];
+for(var m=1;m<=12;m+=1){
+bulananData.push(portalRep.filter(function(d){return String(d.tahun)===String(cy)&&String(d.bulan||'')===String(m);}).length);
+}
+var bulanContoh=false;
+if(bulananData.every(function(v){return v===0;})){
+bulanContoh=true;
+bulananData=[2,1,3,2,1,2,1,1,0,1,1,0];
+}
+var rekLbl=[...new Set(portalFu.map(function(d){return d.rekomendasi||'-';}))].sort();
+if(rekLbl.length===0)rekLbl=['Belum ada rekomendasi'];
+var rekOG=rekLbl.map(function(r){return portalFu.filter(function(d){return (d.rekomendasi||'-')===r&&d.status==='On Going';}).length;});
+var rekPD=rekLbl.map(function(r){return portalFu.filter(function(d){return (d.rekomendasi||'-')===r&&d.status==='Pending';}).length;});
+var rekDN=rekLbl.map(function(r){return portalFu.filter(function(d){return (d.rekomendasi||'-')===r&&d.status==='Done';}).length;});
+var rekPersen=rekLbl.map(function(r,i){
+var tot=(rekOG[i]||0)+(rekPD[i]||0)+(rekDN[i]||0);
+return tot?Math.round((rekDN[i]||0)/tot*100):0;
+});
+animAngka('pTotal',portalRep.length);
+animAngka('pOnGoing',rekOG.reduce(function(a,b){return a+b;},0));
+animAngka('pPending',rekPD.reduce(function(a,b){return a+b;},0));
+animAngka('pDone',rekDN.reduce(function(a,b){return a+b;},0));
+document.getElementById('portalKet').textContent=(reportData.length===0?'Report masih data contoh, isi REPORT dulu. ':'Report dari data lu. ')+(fuData.length===0?'Followup masih data contoh. ':'Followup dari data lu. ')+'Trend 5 tahun: '+tahun5.join(', ')+'. Per bulan '+cy+(bulanContoh?' (bulan masih contoh, isi Bulan di Report)':'');
+var colors=['#4f46e5','#059669','#f59e0b','#e11d48'];
+var el1=document.getElementById('gTotalTahun');
+if(el1)el1.innerHTML=vBarsHTML(totalLbl,totalData,'#4f46e5');
+var el2=document.getElementById('gCauses4');
+if(el2)el2.innerHTML=groupedHTML(totalLbl,causes4,causesPerTahun,colors);
+var stackHtml='<div class="legend"><span><span class="dot" style="background:#f59e0b"></span>On Going</span><span><span class="dot" style="background:#e11d48"></span>Pending</span><span><span class="dot" style="background:#059669"></span>Done</span></div>';
+rekLbl.forEach(function(r,i){
+var tot=(rekOG[i]||0)+(rekPD[i]||0)+(rekDN[i]||0)||1;
+var pOG=Math.round(rekOG[i]/tot*100);
+var pPD=Math.round(rekPD[i]/tot*100);
+var pDN=100-pOG-pPD;
+stackHtml+='<div class="stack-row"><div class="stack-label">'+r+' <small style="color:#94a3b8">('+tot+')</small></div>';
+stackHtml+='<div class="stack">';
+if(rekOG[i]>0)stackHtml+='<div class="seg" style="width:'+pOG+'%;background:#f59e0b">'+rekOG[i]+'</div>';
+if(rekPD[i]>0)stackHtml+='<div class="seg" style="width:'+pPD+'%;background:#e11d48">'+rekPD[i]+'</div>';
+if(rekDN[i]>0)stackHtml+='<div class="seg" style="width:'+pDN+'%;background:#059669">'+rekDN[i]+'</div>';
+stackHtml+='</div></div>';
+});
+var el3=document.getElementById('gRekomStatus');
+if(el3)el3.innerHTML=stackHtml;
+var progHtml='';
+rekLbl.forEach(function(r,i){
+var persen=rekPersen[i]||0;
+var warnaBar=persen>=70?'#059669':(persen>=40?'#f59e0b':'#e11d48');
+progHtml+='<div class="bar-row"><span style="width:150px">'+r+'</span><div class="bar-track"><div class="bar-fill" style="width:'+persen+'%;background:'+warnaBar+'"></div></div><b style="width:95px;text-align:right">'+persen+'%</b></div>';
+});
+var el4=document.getElementById('gProgres');
+if(el4)el4.innerHTML=progHtml;
+var el5=document.getElementById('gTren5');
+if(el5)el5.innerHTML=lineSVG(tahun5,tren5Data,'#059669');
+var el6=document.getElementById('gBulanan');
+if(el6)el6.innerHTML=lineSVG(bulanLbl,bulananData,'#f59e0b');
+var html='';
+rekLbl.forEach(function(r,i){
+var tot=(rekOG[i]||0)+(rekPD[i]||0)+(rekDN[i]||0);
+var persen=rekPersen[i]||0;
+var warnaBar=persen>=70?'#059669':(persen>=40?'#f59e0b':'#e11d48');
+html+='<div class="bar-row"><span style="width:160px">'+r+'</span><div class="bar-track"><div class="bar-fill" style="width:'+persen+'%;background:'+warnaBar+'"></div></div><b style="width:100px;text-align:right">'+(rekDN[i]||0)+'/'+tot+' ('+persen+'%)</b></div>';
+});
+document.getElementById('portalBars').innerHTML=html;
+}
+function isiCabangCAAT(){
+var s2=document.getElementById('cab2W');
+var s4=document.getElementById('cab4W');
+if(!s2||!s4)return;
+function isi(sel,label,dari,sampai){
+var cur=sel.value;
+var h='<option value="">Pilih Kode Cabang '+label+'</option><option value="ALL">Semua Cabang '+label+'</option>';
+for(var i=dari;i<=sampai;i+=1){h+='<option value="'+i+'">'+i+'</option>';}
+sel.innerHTML=h;
+sel.value=cur;
+}
+isi(s2,'2W',1001,1060);
+isi(s4,'4W',1501,1560);
+}
+function pilihCab(jenis,val){
+var s2=document.getElementById('cab2W');
+var s4=document.getElementById('cab4W');
+if(jenis==='2W'&&s4)s4.value='';
+if(jenis==='4W'&&s2)s2.value='';
+applyCAATFilter();
+}
+function cabangDipilih(){
+var s2=document.getElementById('cab2W');
+var s4=document.getElementById('cab4W');
+if(s2&&s2.value)return{jenis:'2W',kode:s2.value};
+if(s4&&s4.value)return{jenis:'4W',kode:s4.value};
+return{jenis:'',kode:''};
+}
+function isiSampaiHariIni(){
+var el=document.getElementById('caatSampai');
+if(el&&!el.value)el.value=new Date().toISOString().slice(0,10);
+}
+function cekLanjutCAAT(){
+var pil=cabangDipilih();
+var dari=document.getElementById('caatDari').value;
+var sampai=document.getElementById('caatSampai').value;
+if(!pil.kode){alert('LANGKAH 1 dulu bro: Pilih Kode Cabang di kolom 2W atau kolom 4W');return false;}
+if(!dari||!sampai){alert('LANGKAH 2 dulu bro: Isi Periode Dari dan Sampai');document.getElementById('caatDari').focus();return false;}
+return true;
+}
+function filterCAAT(data){
+var pil=cabangDipilih();
+var jenis=pil.jenis;
+var cab=pil.kode;
+var dari=document.getElementById('caatDari')?document.getElementById('caatDari').value:'';
+var sampai=document.getElementById('caatSampai')?document.getElementById('caatSampai').value:'';
+return data.filter(function(r){
+var kodeCab=String(r['Kode Cabang']||r['Cabang']||r['Kode']||'').trim();
+if(cab&&cab!=='ALL'&&kodeCab&&kodeCab!==cab)return false;
+var n=parseInt(kodeCab);
+if(jenis==='2W'&&kodeCab&&!isNaN(n)&&!(n>=1001&&n<=1060))return false;
+if(jenis==='4W'&&kodeCab&&!isNaN(n)&&!(n>=1501&&n<=1560))return false;
+if(dari||sampai){
+var keys=Object.keys(r);var tglKey='';
+for(var k=0;k<keys.length;k+=1){if(/tanggal|date|periode/i.test(keys[k])){tglKey=keys[k];break;}}
+if(tglKey&&r[tglKey]){
+var d=new Date(r[tglKey]);
+if(!isNaN(d)){
+if(dari&&d<new Date(dari))return false;
+if(sampai&&d>new Date(sampai))return false;
+}
+}
+}
+return true;
+});
+}
+function applyCAATFilter(){
+if(!RAW_ALL.length)return;
+proses(filterCAAT(RAW_ALL));
+}
+function dataUntukTA(kode){
+var base=RAW_ALL.length?RAW_ALL:RAW;
+if(!base.length)return[];
+var adaKode=base.some(function(r){return r['Kode TA']&&String(r['Kode TA']).trim()!=='';});
+var cocok=adaKode?base.filter(function(r){return String(r['Kode TA']||'').trim()===kode;}):[];
+var pakai=cocok.length?cocok:base;
+pakai=pakai.map(function(r){
+var o={};
+Object.keys(r).forEach(function(k){o[k]=r[k];});
+o['Kode TA']=kode;
+return o;
+});
+return filterCAAT(pakai);
+}
+function renderTA(){
+var hc='',ht='';
+TA.forEach(function(t){
+hc+='<button class="ta-btn" onclick="pilihTA(\''+t.kode+'\',true)">'+t.kode+'</button>';
+ht+='<button class="ta-btn" onclick="pilihTA(\''+t.kode+'\',false)">'+t.kode+'</button>';
+});
+document.getElementById('taCaat').innerHTML=hc;
+document.getElementById('taTt').innerHTML=ht;
+pilihTA(TA_AKTIF,false);
+}
+function pilihTA(kode,autoDownload){
+if(autoDownload&&!cekLanjutCAAT())return;
+TA_AKTIF=kode;
+var t=TA.find(function(x){return x.kode===kode;});
+document.querySelectorAll('.ta-btn').forEach(function(b){
+b.classList.remove('active');
+if(b.textContent===kode)b.classList.add('active');
+});
+document.getElementById('taCaatDetail').innerHTML='<b>'+t.kode+' - '+t.nama+'</b><br>Objective: '+t.obj+'<br>Assertion: '+t.assert+'<br>Exception: '+t.kriteria+'<br>Data required: '+t.data;
+document.getElementById('caatSub').textContent='Kode aktif: '+t.kode+' - '+t.nama;
+renderTimetable();
+if(!autoDownload)return;
+var urlSheet=document.getElementById('sheetUrl').value.trim();
+var dataTA=dataUntukTA(kode);
+if(dataTA.length>0){
+proses(dataTA);
+downloadExcelTA(kode,dataTA);
+}else if(urlSheet){
+tarikSheet(true);
+}else{
+document.getElementById('hasil').innerHTML='<div class="empty">Kode '+kode+' dipilih tapi belum ada data. Tempel link Google Sheet di bawah ini, terus klik '+kode+' lagi, Excel hasil olahannya langsung terdownload dengan nama '+kode+'.xlsx.</div>';
+document.getElementById('sheetUrl').focus();
+}
+}
+function renderTTDetail(){
+var t=TA.find(function(x){return x.kode===TA_AKTIF;})||TA[0];
+var el=document.getElementById('ttDetail');
+if(!el)return;
+el.innerHTML='<b style="font-size:15px;color:#0b4d2e">VIEW '+t.kode+' - '+t.nama+'</b><div class="tt-detail-grid"><div><small>Objective</small><div>'+t.obj+'</div></div><div><small>Assertion</small><div>'+t.assert+'</div></div><div><small>Exception Criteria</small><div>'+t.kriteria+'</div></div><div><small>Data Required</small><div>'+t.data+'</div></div></div>';
+}
+function renderTimetable(){
+var h='<table><tr><th>Kode</th><th>Aktivitas</th><th>Objective</th><th>Assertion</th><th>Exception Criteria</th><th>Data Required</th></tr>';
+TA.forEach(function(t){
+var s=t.kode===TA_AKTIF?' style="background:#ecfdf5;font-weight:700;cursor:pointer"':' style="cursor:pointer"';
+h+='<tr'+s+' onclick="pilihTA(\''+t.kode+'\',false)"><td>'+t.kode+'</td><td>'+t.nama+'</td><td>'+t.obj+'</td><td>'+t.assert+'</td><td>'+t.kriteria+'</td><td>'+t.data+'</td></tr>';
+});
+document.getElementById('ttIsi').innerHTML=h+'</table>';
+renderTTDetail();
+}
+function proses(data){
+RAW=data;
+var seen={},dup=0;
+var rows=data.map(function(r){
+var key=Object.values(r).join('|').toLowerCase();
+var isDup=!!seen[key];seen[key]=true;if(isDup)dup+=1;
+return{r:r,isDup:isDup};
+});
+document.getElementById('stTotal').textContent=data.length;
+document.getElementById('stDup').textContent=dup;
+document.getElementById('stUnik').textContent=data.length-dup;
+if(!data.length){document.getElementById('hasil').innerHTML='<div class="empty">Data kosong sesudah filter</div>';return;}
+var cols=Object.keys(data[0]);
+var h='<div style="overflow:auto;border-radius:14px"><table><tr>'+cols.map(function(c){return '<th>'+c+'</th>';}).join('')+'<th>Status</th></tr>';
+rows.forEach(function(x){
+h+='<tr class="'+(x.isDup?'dup':'')+'">'+cols.map(function(c){return '<td>'+(x.r[c]!==undefined&&x.r[c]!==null?x.r[c]:'')+'</td>';}).join('')+'<td>'+(x.isDup?'<span class="badge">Duplikat</span>':'OK')+'</td></tr>';
+});
+document.getElementById('hasil').innerHTML=h+'</table></div>';
+}
+function muatSampel(){
+var s=[
+{"Kode TA":TA_AKTIF,"Kode Cabang":"1001","Nama":"Budi","Tanggal":"2005-01-05","Nominal":1500000,"Status":"OK"},
+{"Kode TA":TA_AKTIF,"Kode Cabang":"1001","Nama":"Budi","Tanggal":"2005-01-05","Nominal":1500000,"Status":"OK"},
+{"Kode TA":TA_AKTIF,"Kode Cabang":"1004","Nama":"Ani","Tanggal":"2024-01-06","Nominal":2500000,"Status":"OK"},
+{"Kode TA":TA_AKTIF,"Kode Cabang":"1060","Nama":"Citra","Tanggal":"2026-01-07","Nominal":3000000,"Status":"Pending"},
+{"Kode TA":TA_AKTIF,"Kode Cabang":"1501","Nama":"Dodi","Tanggal":"2026-02-01","Nominal":1200000,"Status":"OK"},
+{"Kode TA":TA_AKTIF,"Kode Cabang":"1560","Nama":"Eka","Tanggal":"2026-03-01","Nominal":1800000,"Status":"OK"}
+];
+RAW_ALL=s;
+proses(filterCAAT(s));
+}
+async function tarikSheet(autoDownload){
+var url=document.getElementById('sheetUrl').value.trim();
+var m=url.match(/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+if(!m){alert('Link Sheet nya salah bro');return;}
+document.getElementById('hasil').innerHTML='<div class="empty">Lagi narik data '+TA_AKTIF+'...</div>';
+try{
+var res=await fetch('https://docs.google.com/spreadsheets/d/'+m[1]+'/gviz/tq?tqx=out:json&headers=1');
+var txt=await res.text();
+var j=JSON.parse(txt.substring(19,txt.length-2));
+var cols=j.table.cols.map(function(c){return c.label||'Kolom';});
+var punyaKode=cols.some(function(c){return String(c).trim().toLowerCase()==='kode ta';});
+var data=j.table.rows.map(function(r){
+var o={};
+r.c.forEach(function(cell,i){o[cols[i]]=cell?cell.v:'';});
+if(!punyaKode)o['Kode TA']=TA_AKTIF;
+return o;
+});
+RAW_ALL=data;
+var filtered=filterCAAT(data);
+proses(filtered);
+if(autoDownload){
+var dTA=dataUntukTA(TA_AKTIF);
+if(dTA.length>0){proses(dTA);downloadExcelTA(TA_AKTIF,dTA);}
+else downloadExcelTA(TA_AKTIF,filtered);
+}
+}catch(e){alert('Gagal narik. Pastikan akses Sheet nya Anyone with the link can view');}
+}
+function downloadExcelTA(kode,data){
+if(!data||!data.length){alert('Belum ada data untuk '+kode+' sesudah filter');return;}
+var uniq=[],seen={};
+data.forEach(function(r){
+var k=Object.values(r).join('|').toLowerCase();
+if(!seen[k]){seen[k]=true;uniq.push(r);}
+});
+var ws=XLSX.utils.json_to_sheet(uniq);
+var wb=XLSX.utils.book_new();
+XLSX.utils.book_append_sheet(wb,ws,kode);
+XLSX.writeFile(wb,kode+'.xlsx');
+}
+function isiFilter(id,data,key,label){
+var el=document.getElementById(id);
+if(!el)return;
+var cur=el.value;
+var vals=[...new Set(data.map(function(d){return d[key]||'';}).filter(Boolean))].sort();
+el.innerHTML='<option value="">Semua '+label+'</option>'+vals.map(function(v){return '<option value="'+v+'">'+v+'</option>';}).join('');
+el.value=cur;
+}
+function jadiTeks(obj){
+return Object.keys(obj).sort().map(function(k){return k+': '+obj[k];}).join(' | ')||'-';
+}
+function summaryCausesPerTahun(plain){
+if(!plain.length)return '<br>Belum ada data causes.';
+var tahunList=[...new Set(plain.map(function(d){return d.tahun||'-';}))].sort();
+var causesList=[...new Set(plain.map(function(d){return d.causes||'-';}))].sort();
+var h='<div style="overflow:auto;margin-top:10px"><table><tr><th>Causes</th>'+tahunList.map(function(y){return '<th>'+y+'</th>';}).join('')+'<th>Total</th></tr>';
+causesList.forEach(function(c){
+var total=0;
+h+='<tr><td>'+c+'</td>';
+tahunList.forEach(function(y){
+var cnt=plain.filter(function(d){return (d.causes||'-')===c&&(d.tahun||'-')===y;}).length;
+total+=cnt;
+h+='<td>'+cnt+'</td>';
+});
+h+='<td><b>'+total+'</b></td></tr>';
+});
+return h+'</table></div>';
+}
+function summaryRekomendasi(plain){
+if(!plain.length)return '<br>Belum ada data rekomendasi.';
+var list=[...new Set(plain.map(function(d){return d.rekomendasi||'-';}))].sort();
+var h='<div style="overflow:auto;margin-top:10px"><table><tr><th>Rekomendasi</th><th>On Going</th><th>Pending</th><th>Done</th><th>Total</th></tr>';
+list.forEach(function(r){
+var sub=plain.filter(function(d){return (d.rekomendasi||'-')===r;});
+var og=sub.filter(function(d){return d.status==='On Going';}).length;
+var pd=sub.filter(function(d){return d.status==='Pending';}).length;
+var dn=sub.filter(function(d){return d.status==='Done';}).length;
+h+='<tr><td>'+r+'</td><td>'+og+'</td><td>'+pd+'</td><td>'+dn+'</td><td><b>'+sub.length+'</b></td></tr>';
+});
+return h+'</table></div>';
+}
+function saveReport(){localStorage.setItem('reportData',JSON.stringify(reportData));}
+function saveFU(){localStorage.setItem('fuData',JSON.stringify(fuData));}
+function simpanReport(){
+var d={
+tahun:document.getElementById('rTahun').value.trim(),
+bulan:document.getElementById('rBulan').value,
+area:document.getElementById('rArea').value.trim(),
+cabang:document.getElementById('rCabang').value.trim(),
+judul:document.getElementById('rJudul').value.trim(),
+causes:document.getElementById('rCauses').value.trim(),
+pelaku:document.getElementById('rPelaku').value.trim()
+};
+if(!d.judul){alert('Judul temuan wajib diisi');return;}
+if(editReport>=0){reportData[editReport]=d;}else{reportData.unshift(d);}
+saveReport();batalReport();renderReport();
+}
+function batalReport(){
+editReport=-1;
+['rTahun','rArea','rCabang','rJudul','rCauses','rPelaku'].forEach(function(id){
+document.getElementById(id).value='';
+});
+document.getElementById('rBulan').value='';
+document.getElementById('btnReport').textContent='Simpan Report';
+}
+function editReportKlik(i){
+var d=reportData[i];editReport=i;
+document.getElementById('rTahun').value=d.tahun;
+document.getElementById('rBulan').value=d.bulan||'';
+document.getElementById('rArea').value=d.area;
+document.getElementById('rCabang').value=d.cabang;
+document.getElementById('rJudul').value=d.judul;
+document.getElementById('rCauses').value=d.causes;
+document.getElementById('rPelaku').value=d.pelaku;
+document.getElementById('btnReport').textContent='Update Report';
+window.scrollTo(0,0);
+}
+function hapusReport(i){
+if(confirm('Hapus report ini?')){reportData.splice(i,1);saveReport();renderReport();}
+}
+function resetFilterReport(){
+document.getElementById('fltRTahun').value='';
+document.getElementById('fltRArea').value='';
+document.getElementById('fltRCabang').value='';
+renderReport();
+}
+function downloadReportExcel(){
+var ft=document.getElementById('fltRTahun').value;
+var fa=document.getElementById('fltRArea').value;
+var fc=document.getElementById('fltRCabang').value;
+var filtered=reportData.filter(function(d){
+return (!ft||d.tahun===ft)&&(!fa||d.area===fa)&&(!fc||d.cabang===fc);
+});
+if(!filtered.length){alert('Tidak ada data report sesuai filter untuk didownload');return;}
+var rows=filtered.map(function(d){
+return {'Tahun':d.tahun,'Bulan':namaBulan(d.bulan),'Area':d.area,'Cabang':d.cabang,'Judul Temuan':d.judul,'Causes':d.causes,'Pelaku':d.pelaku};
+});
+var ws=XLSX.utils.json_to_sheet(rows);
+var wb=XLSX.utils.book_new();
+XLSX.utils.book_append_sheet(wb,ws,'Report');
+var nama='Report'+(ft?'_'+ft:'')+(fa?'_'+String(fa).replace(/\s+/g,''):'')+(fc?'_'+fc:'')+'.xlsx';
+XLSX.writeFile(wb,nama);
+}
+function renderReport(){
+isiFilter('fltRTahun',reportData,'tahun','Tahun');
+isiFilter('fltRArea',reportData,'area','Area');
+isiFilter('fltRCabang',reportData,'cabang','Cabang');
+var ft=document.getElementById('fltRTahun').value;
+var fa=document.getElementById('fltRArea').value;
+var fc=document.getElementById('fltRCabang').value;
+var filtered=reportData.map(function(d,i){return{d:d,i:i};}).filter(function(x){
+return (!ft||x.d.tahun===ft)&&(!fa||x.d.area===fa)&&(!fc||x.d.cabang===fc);
+});
+var plain=filtered.map(function(x){return x.d;});
+document.getElementById('summaryReport').innerHTML='<b>Total Report: '+filtered.length+'</b> dari '+reportData.length+' data<br>Per Tahun: '+jadiTeks(hitung(plain,'tahun'))+'<br>Per Area: '+jadiTeks(hitung(plain,'area'))+'<br>Per Cabang: '+jadiTeks(hitung(plain,'cabang'))+summaryCausesPerTahun(plain);
+var el=document.getElementById('reportIsi');
+if(!filtered.length){el.innerHTML='<div class="empty">Ga ada data sesuai filter</div>';return;}
+var h='<div style="overflow:auto;border-radius:14px"><table><tr><th>Tahun</th><th>Bulan</th><th>Area</th><th>Cabang</th><th>Judul Temuan</th><th>Causes</th><th>Pelaku</th><th>Aksi</th></tr>';
+filtered.forEach(function(x){
+var d=x.d,i=x.i;
+h+='<tr><td>'+d.tahun+'</td><td>'+namaBulan(d.bulan)+'</td><td>'+d.area+'</td><td>'+d.cabang+'</td><td>'+d.judul+'</td><td>'+d.causes+'</td><td>'+d.pelaku+'</td><td><button class="btn btn-gray" onclick="editReportKlik('+i+')">Edit</button> <button class="btn btn-red" onclick="hapusReport('+i+')">Hapus</button></td></tr>';
+});
+el.innerHTML=h+'</table></div>';
+}
+function simpanFU(){
+var d={
+tahun:document.getElementById('fTahun').value.trim(),
+area:document.getElementById('fArea').value.trim(),
+cabang:document.getElementById('fCabang').value.trim(),
+judul:document.getElementById('fJudul').value.trim(),
+causes:document.getElementById('fCauses').value.trim(),
+pic:document.getElementById('fPIC').value.trim(),
+rekomendasi:document.getElementById('fRekom').value.trim(),
+action:document.getElementById('fAction').value.trim(),
+harus:document.getElementById('fHarus').value.trim(),
+bukti:document.getElementById('fBukti').value.trim(),
+status:document.getElementById('fStatus').value
+};
+if(!d.judul){alert('Judul temuan wajib diisi');return;}
+if(editFU>=0){fuData[editFU]=d;}else{fuData.unshift(d);}
+saveFU();batalFU();renderFU();
+}
+function batalFU(){
+editFU=-1;
+['fTahun','fArea','fCabang','fJudul','fCauses','fPIC','fRekom','fAction','fHarus','fBukti'].forEach(function(id){
+document.getElementById(id).value='';
+});
+document.getElementById('fStatus').value='On Going';
+document.getElementById('btnFU').textContent='Simpan Followup';
+}
+function editFUKlik(i){
+var d=fuData[i];editFU=i;
+document.getElementById('fTahun').value=d.tahun;
+document.getElementById('fArea').value=d.area;
+document.getElementById('fCabang').value=d.cabang;
+document.getElementById('fJudul').value=d.judul;
+document.getElementById('fCauses').value=d.causes;
+document.getElementById('fPIC').value=d.pic;
+document.getElementById('fRekom').value=d.rekomendasi;
+document.getElementById('fAction').value=d.action;
+document.getElementById('fHarus').value=d.harus;
+document.getElementById('fBukti').value=d.bukti;
+document.getElementById('fStatus').value=d.status;
+document.getElementById('btnFU').textContent='Update Followup';
+window.scrollTo(0,0);
+}
+function hapusFU(i){
+if(confirm('Hapus followup ini?')){fuData.splice(i,1);saveFU();renderFU();}
+}
+function ubahStatus(i,val){fuData[i].status=val;saveFU();}
+function resetFilterFU(){
+document.getElementById('fltFTahun').value='';
+document.getElementById('fltFArea').value='';
+document.getElementById('fltFCabang').value='';
+renderFU();
+}
+function downloadFollowupExcel(){
+var ft=document.getElementById('fltFTahun').value;
+var fa=document.getElementById('fltFArea').value;
+var fc=document.getElementById('fltFCabang').value;
+var filtered=fuData.filter(function(d){
+return (!ft||d.tahun===ft)&&(!fa||d.area===fa)&&(!fc||d.cabang===fc);
+});
+if(!filtered.length){alert('Tidak ada data followup sesuai filter untuk didownload');return;}
+var rows=filtered.map(function(d){
+return {'Tahun':d.tahun,'Area':d.area,'Cabang':d.cabang,'Judul Temuan':d.judul,'Causes':d.causes,'PIC':d.pic,'Rekomendasi':d.rekomendasi,'Action Plan':d.action,'Yang Harus Dilakukan':d.harus,'Bukti':d.bukti,'Status':d.status};
+});
+var ws=XLSX.utils.json_to_sheet(rows);
+var wb=XLSX.utils.book_new();
+XLSX.utils.book_append_sheet(wb,ws,'Followup');
+var nama='Followup'+(ft?'_'+ft:'')+(fa?'_'+String(fa).replace(/\s+/g,''):'')+(fc?'_'+fc:'')+'.xlsx';
+XLSX.writeFile(wb,nama);
+}
+function renderFU(){
+isiFilter('fltFTahun',fuData,'tahun','Tahun');
+isiFilter('fltFArea',fuData,'area','Area');
+isiFilter('fltFCabang',fuData,'cabang','Cabang');
+var ft=document.getElementById('fltFTahun').value;
+var fa=document.getElementById('fltFArea').value;
+var fc=document.getElementById('fltFCabang').value;
+var filtered=fuData.map(function(d,i){return{d:d,i:i};}).filter(function(x){
+return (!ft||x.d.tahun===ft)&&(!fa||x.d.area===fa)&&(!fc||x.d.cabang===fc);
+});
+var plain=filtered.map(function(x){return x.d;});
+var perStatus=hitung(plain,'status');
+var done=perStatus['Done']||0;
+var persen=filtered.length?Math.round(done/filtered.length*100):0;
+document.getElementById('summaryFU').innerHTML='<b>Total Followup: '+filtered.length+'</b> dari '+fuData.length+' data<br>On Going: '+(perStatus['On Going']||0)+' | Pending: '+(perStatus['Pending']||0)+' | Done: '+done+' ('+persen+'%)<br>Per Tahun: '+jadiTeks(hitung(plain,'tahun'))+'<br>Per Area: '+jadiTeks(hitung(plain,'area'))+'<br>Per Cabang: '+jadiTeks(hitung(plain,'cabang'))+summaryRekomendasi(plain);
+var el=document.getElementById('followupIsi');
+if(!filtered.length){el.innerHTML='<div class="empty">Ga ada data sesuai filter</div>';return;}
+var h='<div style="overflow:auto;border-radius:14px"><table><tr><th>Tahun</th><th>Area</th><th>Cabang</th><th>Judul</th><th>Causes</th><th>PIC</th><th>Rekomendasi</th><th>Action Plan</th><th>Yang Harus Dilakukan</th><th>Bukti</th><th>Status</th><th>Aksi</th></tr>';
+filtered.forEach(function(x){
+var d=x.d,i=x.i;
+var sel=['On Going','Pending','Done'].map(function(s){
+return '<option value="'+s+'"'+(d.status===s?' selected':'')+'>'+s+'</option>';
+}).join('');
+h+='<tr><td>'+d.tahun+'</td><td>'+d.area+'</td><td>'+d.cabang+'</td><td>'+d.judul+'</td><td>'+d.causes+'</td><td>'+d.pic+'</td><td>'+d.rekomendasi+'</td><td>'+d.action+'</td><td>'+d.harus+'</td><td>'+d.bukti+'</td><td><select onchange="ubahStatus('+i+',this.value);renderFU()">'+sel+'</select></td><td><button class="btn btn-gray" onclick="editFUKlik('+i+')">Edit</button> <button class="btn btn-red" onclick="hapusFU('+i+')">Hapus</button></td></tr>';
+});
+el.innerHTML=h+'</table></div>';
 }
 </script>
-<style>
-.top{background:#0b4d2e;color:#fff;text-align:center;padding:8px;font-weight:800;border-radius:0 0 18px 18px;max-width:520px;margin:0 auto}
-.layout{display:grid;grid-template-columns:120px 1fr;gap:14px;padding:14px;max-width:1450px;margin:0 auto}
-.sidebar{background:#0b4d2e;border-radius:28px;padding:14px 10px;display:flex;flex-direction:column;gap:10px;align-items:center;color:#fff}
-.side-btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;width:100%;padding:12px 6px;border-radius:20px;font-size:10px;font-weight:700;cursor:pointer}
-.side-btn.active{background:#e8f5e9;color:#0b4d2e}
-.header{padding:14px 20px;background:white;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 5px rgba(0,0,0,.1);position:sticky;top:0;z-index:10}
-.nav{display:flex;gap:8px;flex-wrap:wrap}
-.nav button{padding:8px 14px;border-radius:20px;border:1px solid #ddd;background:white;cursor:pointer;font-weight:600;font-size:12px}
-.nav button.active{background:#304FFE;color:white}
-.container{max-width:900px;margin:20px auto;padding:0 15px}
-.box{display:none;background:white;padding:25px;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
-.box.active{display:block}
-.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:15px;margin-top:20px}
-.home-card{padding:20px;border-radius:16px;color:white;cursor:pointer;min-height:110px}
-.home-card:hover{transform:translateY(-3px)}
-.c1{background:linear-gradient(135deg,#304FFE,#7C4DFF)} .c2{background:linear-gradient(135deg,#00BFA5,#00E5FF)} .c3{background:linear-gradient(135deg,#FF6D00,#FF9100)} .c4{background:linear-gradient(135deg,#E91E63,#9C27B0)} .c5{background:linear-gradient(135deg,#263238,#455A64)}.c6{background:linear-gradient(135deg,#00BFA5,#455A64)}
-.row{display:flex;gap:10px} .row>div{flex:1} select{width:100%;padding:10px;border-radius:8px;border:1px solid #ccc} label{font-size:11px;font-weight:700}
-.btn{padding:12px 18px;background:#304FFE;color:white;border:none;border-radius:8px;font-weight:700;cursor:pointer}
-.column{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-top:12px}
-.card{background:#f9fafb;border:1px solid #e5e7eb;border-radius:14px;padding:18px 8px;text-align:center;font-weight:700;font-size:13px;min-height:60px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-direction:column}
-.card:hover{background:#304FFE;color:white} .card.active{background:#0b4d2e;color:#fff}
-table{width:100%;border-collapse:collapse;margin-top:15px} th,td{padding:10px;border-bottom:1px solid #eee;font-size:13px;text-align:left;vertical-align:top}
-.tt-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:14px;width:100%}
-.tt-left{display:grid;grid-template-columns:repeat(10, 1fr);gap:6px;width:100%;min-width:0;flex-shrink:1}
-.tt-left .card{height:32px;min-height:0;padding:6px 2px;font-size:11px;border-radius:8px;display:flex;align-items:center;justify-content:center}
-#detailBox{flex:1;min-width:0;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden}
-#detailJudul{display:block;padding:14px 18px;font-size:15px;font-weight:900;background:#f8fafc;border-bottom:2px solid #ff6a00}
-#detailIsi table td:first-child{width:150px;min-width:150px;font-weight:800;background:#f9fafb;color:#0b4d2e}
-.status{margin-top:10px;font-size:12px}
-</style>
-<div class="top">BON_BON IA APPLICATION</div>
-<div class="header"><div class="nav"><button 
-  id="b-home" class="active" onclick="openPage('home')">HOME</button><button id="b-caat" onclick="openPage('caat')">CAAT</button><button id="b-timetable" onclick="openPage('timetable')">TIMETABLE</button><button id="b-peraturan" onclick="openPage('peraturan')">PERATURAN</button><button id="b-report" onclick="openPage('report')">REPORT</button><button id="b-risk" onclick="openPage('risk')">RISK</button><button id="b-followup" onclick="openPage('followup')">AUDIT FOLLOWUP</button></div></div>
-<div class="container">
-  <div id="page-home" class="box active"><h3 style="margin:0;">HOME</h3><p style="color:#64748b;font-size:13px;">Selamat datang Tim Audit. Pilih menu di atas.</p><div class="home-grid">
-  <div class="home-card c1" onclick="openPage('caat')"><h3>CAAT</h3></div>
-  <div class="home-card c2" onclick="openPage('timetable')"><h3>Timetable</h3><small>Objective, Assertion, Exception Criteria,<br>Data required</small></div>
-  <div class="home-card c3" onclick="openPage('peraturan')"><h3>Peraturan Perusahaan</h3><small>SOP, MI, WI, PP, POJK</small></div>
-  <div class="home-card c4" onclick="openPage('report')"><h3>REPORT</h3><small>Bisnis Proses, Misconduct, Summary Findings,<br>Dashboard Audit</small></div>
-  <div class="home-card c5" onclick="openPage('risk')"><h3>RISK REGISTER</h3><small>Risk Register,<br>Mitigasi Risiko</small></div>
-  <div class="home-card c6" onclick="openPage('followup')"><h3>AUDIT FOLLOWUP</h3><small>Audit Followup,</small></div>
-  </div>
-  </div>
-  <div id="page-caat" class="box"><h3>CAAT</h3><p>Isi CAAT di sini.</p></div>
-  <div id="page-timetable" class="box"><h3>TIMETABLE</h3><p>timetable</p></div>
-  <div id="page-peraturan" class="box"><h3>PERATURAN</h3><p>Isi peraturan di sini.</p></div>
-  <div id="page-report" class="box"><h3>REPORT</h3><p>Isi report di sini.</p></div>
-  <div id="page-risk" class="box"><h3>RISK</h3><p>Isi risk di sini.</p></div>
-  <div id="page-followup" class="box"><h3>AUDIT FOLLOWUP</h3><p></p></div>
-</div>
-</div>
-<div id="caat" class="box">
-<div style="margin-top:18px;padding:12px;border:1px solid #eee;border-radius:12px;background:#fcfcff">
-<b style="font-size:12px">KODE CABANG</b><div class="row"><div><label>2W</label><select id="kode2w"><option value="">- Pilih Kode 2W -</option><option value="1001">1001</option><option value="1004">1004</option></select></div><div><label>4W</label><select id="kode4w"><option value="">- Pilih Kode 4W -</option><option value="1501">1501</option><option value="1511">1511</option></select></div></div>
-</div>
-<div style="margin-top:12px;padding:12px;border:1px solid #eee;border-radius:12px;background:#fcfcff">
-<b style="font-size:12px">PERIODE DATA</b><div class="colum">
-<div><colum></label><br><input id="dari" type="date" min="2005-01-01" max="2100-12-31"><label>PERIODE SAMPAI</label><br><input id="sampai" type="date" min="2005-01-01" max="2100-12-31">
-</div>
-</div>
-<div style="margin-top:14px"><b style="font-size:12px">PILIH KODE CAAT</b><div class="column">
-<div class="card" onclick="downloadData('TA-1')"><b>TA-1</b></div>
-<div class="card" onclick="downloadData('TA-2')"><b>TA-2</b></div>
-<div class="card" onclick="downloadData('TA-3')"><b>TA-3</b></div>
-<div class="card" onclick="downloadData('TA-4')"><b>TA-4</b></div>
-<div class="card" onclick="downloadData('TA-5')"><b>TA-5</b></div>
-<div class="card" onclick="downloadData('TA-6')"><b>TA-6</b></div>
-<div class="card" onclick="downloadData('TA-7')"><b>TA-7</b></div>
-<div class="card" onclick="downloadData('TA-8')"><b>TA-8</b></div>
-<div class="card" onclick="downloadData('TA-9')"><b>TA-9</b></div>
-<div class="card" onclick="downloadData('TA-10')"><b>TA-10</b></div>
-<div class="card" onclick="downloadData('TA-11')"><b>TA-11</b></div>
-<div class="card" onclick="downloadData('TB-2')"><b>TB-2</b></div>
-<div class="card" onclick="downloadData('TC-1')"><b>TC-1</b></div>
-<div class="card" onclick="downloadData('TD-1')"><b>TD-1</b></div>
-<div class="card" onclick="downloadData('TD-2')"><b>TD-2</b></div>
-<div class="card" onclick="downloadData('TD-3')"><b>TD-3</b></div>
-<div class="card" onclick="downloadData('TD-4')"><b>TD-4</b></div>
-<div class="card" onclick="downloadData('TD-5')"><b>TD-5</b></div>
-<div class="card" onclick="downloadData('TD-6')"><b>TD-6</b></div>
-<div class="card" onclick="downloadData('TD-7')"><b>TD-7</b></div>
-<div class="card" onclick="downloadData('TE-1')"><b>TE-1</b></div>
-<div class="card" onclick="downloadData('TE-2')"><b>TE-2</b></div>
-<div class="card" onclick="downloadData('TE-3')"><b>TE-3</b></div>
-<div class="card" onclick="downloadData('TE-4')"><b>TE-4</b></div>
-<div class="card" onclick="downloadData('TE-5')"><b>TE-5</b></div>
-<div class="card" onclick="downloadData('TF-1')"><b>TF-1</b></div>
-<div class="card" onclick="downloadData('TF-2')"><b>TF-2</b></div>
-<div class="card" onclick="downloadData('TF-3')"><b>TF-3</b></div>
-<div class="card" onclick="downloadData('TF-4')"><b>TF-4</b></div>
-<div class="card" onclick="downloadData('TH-1')"><b>TH-1</b></div>
-<div class="card" onclick="downloadData('SO-Kas Angsuran')"><b>SO-Kas Angsuran</b></div>
-<div class="card" onclick="downloadData('SO-Other Cash')"><b>SO-Other Cash</b></div>
-<div class="card" onclick="downloadData('SO-BPKB')"><b>SO-BPKB</b></div>
-<div class="card" onclick="downloadData('SO-ADP')"><b>SO-ADP</b></div>
-<div class="card" onclick="downloadData('SO-SP BPKB')"><b>SO-SP BPKB</b></div>
-<div class="card" onclick="downloadData('SO-Tanda Terima')"><b>SO-Tanda Terima</b></div>
-<div class="card" onclick="downloadData('SO-Building')"><b>SO-Building</b></div>
-</div></div></div>
-
-<div id="timetable" class="box">
-<h3 style="color:#00BFA5;margin:0">BON_BON - TIME TABLE</h3>
-<div class="tt-wrap">
-<div class="tt-left">
-<div class="card" onclick="showTimetable(event,'TA-1')"><b>TA-1</b></div>
-<div class="card" onclick="showTimetable(event,'TA-2')"><b>TA-2</b></div>
-<div class="card" onclick="showTimetable(event,'TA-3')"><b>TA-3</b></div>
-<div class="card" onclick="showTimetable(event,'TA-4')"><b>TA-4</b></div>
-<div class="card" onclick="showTimetable(event,'TA-5')"><b>TA-5</b></div>
-<div class="card" onclick="showTimetable(event,'TA-6')"><b>TA-6</b></div>
-<div class="card" onclick="showTimetable(event,'TA-7')"><b>TA-7</b></div>
-<div class="card" onclick="showTimetable(event,'TA-8')"><b>TA-8</b></div>
-<div class="card" onclick="showTimetable(event,'TA-9')"><b>TA-9</b></div>
-<div class="card" onclick="showTimetable(event,'TA-10')"><b>TA-10</b></div>
-<div class="card" onclick="showTimetable(event,'TA-11')"><b>TA-11</b></div>
-<div class="card" onclick="showTimetable(event,'TB-2')"><b>TB-2</b></div>
-<div class="card" onclick="showTimetable(event,'TC-1')"><b>TC-1</b></div>
-<div class="card" onclick="showTimetable(event,'TD-1')"><b>TD-1</b></div>
-<div class="card" onclick="showTimetable(event,'TD-2')"><b>TD-2</b></div>
-<div class="card" onclick="showTimetable(event,'TD-3')"><b>TD-3</b></div>
-<div class="card" onclick="showTimetable(event,'TD-4')"><b>TD-4</b></div>
-<div class="card" onclick="showTimetable(event,'TD-5')"><b>TD-5</b></div>
-<div class="card" onclick="showTimetable(event,'TD-6')"><b>TD-6</b></div>
-<div class="card" onclick="showTimetable(event,'TD-7')"><b>TD-7</b></div>
-<div class="card" onclick="showTimetable(event,'TE-1')"><b>TE-1</b></div>
-<div class="card" onclick="showTimetable(event,'TE-2')"><b>TE-2</b></div>
-<div class="card" onclick="showTimetable(event,'TE-3')"><b>TE-3</b></div>
-<div class="card" onclick="showTimetable(event,'TE-4')"><b>TE-4</b></div>
-<div class="card" onclick="showTimetable(event,'TE-5')"><b>TE-5</b></div>
-<div class="card" onclick="showTimetable(event,'TF-1')"><b>TF-1</b></div>
-<div class="card" onclick="showTimetable(event,'TF-2')"><b>TF-2</b></div>
-<div class="card" onclick="showTimetable(event,'TF-3')"><b>TF-3</b></div>
-<div class="card" onclick="showTimetable(event,'TF-4')"><b>TF-4</b></div>
-<div class="card" onclick="showTimetable(event,'TH-1')"><b>TH-1</b></div>
-<div class="card" onclick="showTimetable(event,'SO-Kas Angsuran')"><b>SO-Kas Angsuran</b></div>
-<div class="card" onclick="showTimetable(event,'SO-Other Cash')"><b>SO-Other Cash</b></div>
-<div class="card" onclick="showTimetable(event,'SO-BPKB')"><b>SO-BPKB</b></div>
-<div class="card" onclick="showTimetable(event,'SO-ADP')"><b>SO-ADP</b></div>
-<div class="card" onclick="showTimetable(event,'SO-SP BPKB')"><b>SO-SP BPKB</b></div>
-<div class="card" onclick="showTimetable(event,'SO-Tanda Terima')"><b>SO-Tanda Terima</b></div>
-<div class="card" onclick="showTimetable(event,'SO-Building')"><b>SO-Building</b></div>
-</div>
-<div id="detailBox"><b id="detailJudul">TA-1 - Nama Nasabah VS Nama BPKB</b><div id="detailIsi"></div></div>
-</div></div>
-
-<div id="peraturan" class="box">
-<h3 style="color:#FF6D00;margin:0">BON_BON - PERATURAN</h3><p style="font-size:12px;color:#666">PILIH PERATURAN</p>
-<div class="column"><div class="card" onclick="showPeraturan('SOP')"><b>SOP</b></div><div class="card" onclick="showPeraturan('MI')"><b>MI</b></div><div class="card" onclick="showPeraturan('WI')"><b>WI</b></div><div class="card" onclick="showPeraturan('PP')"><b>PP</b></div><div class="card" onclick="showPeraturan('POJK')"><b>POJK</b></div></div>
-<div id="peraturan-hasil" style="margin-top:14px;font-size:13px"></div></div>
-
-<div id="report" class="box">
-<h3 style="color:#E91E63;margin:0">BON_BON - REPORT</h3><p style="font-size:12px;color:#666">PILIH REPORT</p>
-<div class="column"><div class="card" onclick="showReport('Business Proses')"><b>Business Proses</b></div><div class="card" onclick="showReport('Misconduct')"><b>Misconduct</b></div><div class="card" onclick="showReport('Summary Findings')"><b>Summary Findings</b></div></div>
-<div id="report-hasil" style="margin-top:14px;font-size:13px"></div></div>
-
-<div id="risk" class="box"></div>
-<div id="risk" class="box"><h3>RISK REGISTER</h3><p style="font-size:12px;color:#666">Risk Register, Mitigasi Risiko</p></div>
-
-<div id="AUDIT FOLLOWUp" class="box"></div>
-<div id="followup" class="box">
-  <h3 style="margin:0;">AUDIT FOLLOWUP</h3>
-  <p style="color:#64748b;font-size:13px;">Summary tindak lanjut rekomendasi audit per cabang.</p>
-
-  <!-- SUMMARY ATAS -->
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;">
-    <div style="flex:1;min-width:140px;background:#fff7ed;border:1px solid #fed7aa;padding:14px;border-radius:14px;"><small style="color:#9a3412;font-weight:800;">ON GOING</small><div id="sumOngoing" style="font-size:28px;font-weight:900;color:#ea580c;">0</div><small>Rekomendasi</small></div>
-    <div style="flex:1;min-width:140px;background:#fefce8;border:1px solid #fde68a;padding:14px;border-radius:14px;"><small style="color:#854d0e;font-weight:800;">PENDING</small><div id="sumPending" style="font-size:28px;font-weight:900;color:#ca8a04;">0</div><small>Rekomendasi</small></div>
-    <div style="flex:1;min-width:140px;background:#f0fdf4;border:1px solid #bbf7d0;padding:14px;border-radius:14px;"><small style="color:#166534;font-weight:800;">DONE</small><div id="sumDone" style="font-size:28px;font-weight:900;color:#16a34a;">0</div><small>Rekomendasi</small></div>
-    <div style="flex:1;min-width:140px;background:#eff6ff;border:1px solid #bfdbfe;padding:14px;border-radius:14px;"><small style="color:#1e40af;font-weight:800;">TOTAL</small><div id="sumTotal" style="font-size:28px;font-weight:900;color:#2563eb;">0</div><small>Rekomendasi</small></div>
-  </div>
-
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-    <button class="btn" onclick="toggleFollowupForm()">+ INPUT DATA</button>
-    <button onclick="toggleReportFollowup()" style="padding:12px 18px;border-radius:8px;border:1px solid #0b4d2e;background:#0b4d2e;color:white;cursor:pointer;font-weight:700;">📄 REPORT / DOWNLOAD EXCEL</button>
-  </div>
-
-  <!-- ============ FORM INPUT ============ -->
-  <div id="followupForm" style="display:none;background:#f8fafc;border:1px solid #e2e8f0;padding:16px;border-radius:14px;margin-bottom:14px;">
-    <b>DATA LAPORAN AUDIT</b>
-    <div class="row" style="margin-top:10px;">
-      <div><label>Tahun</label><select id="fTahun"><option>2024</option><option>2025</option><option selected>2026</option></select></div>
-      <div><label>Area</label><select id="fArea"><option>Area Jabodetabek</option><option>Area Jabar</option><option>Area Jateng</option><option>Area jatim</option><option>IBT</option><option>Sumatera</option><option>Sulawesi</option><option>Kalimantan</option></select></div>
-      <div><label>Cabang</label><input id="fCabang" placeholder="Contoh: Jakarta, Medan..." style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc;"></div>
-      <div><label>No Report Audit</label><input id="fNoReport" placeholder="Contoh: No.xx/SFI-IA/XII/2026" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc;"></div>
-    </div>
-    <b style="display:block;margin-top:16px;">JENIS REKOMENDASI</b>
-    <div class="row" style="margin-top:10px;">
-      <div><label>Nomor</label><input id="fNomor" placeholder="1 / 1.1" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc;"></div>
-       <div><label>Judul Temuan</label><input style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc;"></div>
-      <div><label>Jenis Temuan</label><select id="fJenis"><option>High</option><option>Medium</option><option>Low</option></select></div>
-      <div><label>Owner</label><input id="fOwner" placeholder="PIC cabang/ HO" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc;"></div>
-    </div>
-    <div style="margin-top:10px;"><label>Rekomendasi</label><textarea id="fRekomendasi" rows="2" placeholder="Tulis rekomendasi audit..." style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc;"></textarea></div>
-    <div class="row" style="margin-top:10px;">
-      <div><label>Action</label><input id="fAction" placeholder="Action yang harus dilakukan" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc;"></div>
-      <div><label>Action Reff</label><input id="fActionReff" placeholder="No. Surat / Dok Reff" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc;"></div>
-    </div>
-    <div class="row" style="margin-top:10px;">
-      <div><label>PIC</label><input id="fPIC" placeholder="Nama PIC" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc;"></div>
-      <div><label>Target Date</label><input id="fTarget" type="date" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc;"></div>
-      <div><label>Status</label><select id="fStatus"><option>On Going</option><option>Pending</option><option>Done</option></select></div>
-    </div>
-    <div class="row" style="margin-top:10px;">
-      <div><label>Action Yang Dilakukan</label><textarea id="fActionDilakukan" rows="2" placeholder="Progress / apa yang sudah dilakukan..." style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc;"></textarea></div>
-      <div><label>Bukti Pendukung</label><input id="fBukti" placeholder="Link / Nama file bukti" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc;"></div>
-    </div>
-    <button class="btn" onclick="saveFollowup()" style="margin-top:14px;">Simpan Rekomendasi</button>
-    <button onclick="toggleFollowupForm()" style="padding:12px 18px;border:none;background:transparent;cursor:pointer;font-weight:700;">Batal</button>
-  </div>
-
-  <!-- ============ REPORT / DOWNLOAD ============ -->
-  <div id="reportFollowup" style="display:none;background:#0f172a;color:white;padding:16px;border-radius:14px;margin-bottom:14px;">
-    <b>REPORT - DOWNLOAD EXCEL</b>
-    <p style="font-size:12px;opacity:.8;margin:4px 0 12px;">Pilih filter, terus download. Kalau ga dipilih, semua data ke-download.</p>
-    <div class="row">
-      <div><label style="color:white;">Tahun</label><select id="rTahun"><option value="">Semua Tahun</option><option>2024</option><option>2025</option><option>2026</option></select></div>
-      <div><label style="color:white;">Area</label><select id="rArea"><option value="">Semua Area</option><option>Area 1</option><option>Area 2</option><option>Area 3</option><option>Area 4</option><option>HO</option></select></div>
-      <div><label style="color:white;">Cabang</label><select id="rCabang"><option value="">Semua Cabang</option></select></div>
-      <div><label style="color:white;">Status</label><select id="rStatus"><option value="">Semua Status</option><option>On Going</option><option>Pending</option><option>Done</option></select></div>
-    </div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center;">
-      <button onclick="downloadFollowupReport()" style="padding:12px 18px;background:#16a34a;color:white;border:none;border-radius:8px;font-weight:800;cursor:pointer;">⬇ Download Excel (.xlsx)</button>
-      <button onclick="downloadFollowupCSV()" style="padding:12px 18px;background:white;color:#0f172a;border:none;border-radius:8px;font-weight:800;cursor:pointer;">Download CSV</button>
-      <span id="reportInfo" style="font-size:12px;opacity:.9;"></span>
-    </div>
-    <div style="margin-top:12px;font-size:12px;background:rgba(255,255,255,.1);padding:10px;border-radius:8px;">Isi Excel: Tahun, Area, Cabang, No Report Audit, Nomor, Jenis Temuan, Owner, Rekomendasi, Action, Action Reff, PIC, Target Date, Action Yang Dilakukan, Bukti Pendukung, Status</div>
-  </div>
-
-  <!-- SUMMARY PER CABANG -->
-  <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;flex-wrap:wrap;">
-    <b id="summaryTitle" style="font-size:13px;">SUMMARY PER CABANG - Tahun 2026</b>
-    <select id="filterTahun" onchange="renderFollowup()" style="width:auto;padding:8px;border-radius:8px;border:1px solid #ccc;"><option value="">Semua Tahun</option><option>2024</option><option>2025</option><option selected>2026</option></select>
-    <select id="filterCabang" onchange="renderFollowup()" style="width:auto;padding:8px;border-radius:8px;border:1px solid #ccc;"><option value="">Semua Cabang</option></select>
-    <select id="filterStatus" onchange="renderFollowup()" style="width:auto;padding:8px;border-radius:8px;border:1px solid #ccc;"><option value="">Semua Status</option><option>On Going</option><option>Pending</option><option>Done</option></select>
-  </div>
-  <div style="overflow:auto;"><table id="tableSummaryCabang"><thead><tr><th>Cabang</th><th>No Report</th><th>On Going</th><th>Pending</th><th>Done</th><th>Total</th></tr></thead><tbody></tbody></table></div>
-
-  <b style="font-size:13px;display:block;margin-top:16px;">DETAIL REKOMENDASI</b>
-  <div style="overflow:auto;"><table id="tableFollowup"><thead><tr><th>Tahun / Area</th><th>Cabang / No Report</th><th>Nomor / Jenis</th><th>Owner / PIC</th><th>Rekomendasi</th><th>Status</th><th>Aksi</th></tr></thead><tbody></tbody></table></div>
-  <p id="emptyFollowup" style="color:#94a3b8;font-size:13px;">Belum ada data. Klik + INPUT DATA untuk isi.</p></div>
-  <!-- POPUP VIEW - TAMPILAN RAPIH PAS KLIK VIEW -->
-<div id="viewModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999999;align-items:center;justify-content:center;padding:15px;">
-  <div style="background:white;width:100%;max-width:600px;border-radius:16px;overflow:hidden;max-height:90vh;overflow:auto;">
-    <div style="padding:16px 20px;background:#0b4d2e;color:white;display:flex;justify-content:space-between;align-items:center;"><b>DETAIL REKOMENDASI</b><button onclick="closeView()" style="background:white;border:none;padding:6px 12px;border-radius:8px;cursor:pointer;font-weight:800;">X</button></div>
-    <div id="viewIsi" style="padding:20px;"></div>
-    <div style="padding:0 20px 20px;"><button onclick="closeView()" class="btn" style="width:100%;">Tutup</button></div>
-  </div>
-</div>
-<script>
-// ===== NAV - DIPERBAIKI: GAK ERROR KALAU TOMBOL GAK ADA =====
-function openPage(p){ try{ document.querySelectorAll('.box').forEach(function(b){b.classList.remove('active')}); document.querySelectorAll('.nav button').forEach(function(b){b.classList.remove('active')}); var el=document.getElementById(p); if(el) el.classList.add('active'); var btn=document.getElementById('b-'+p); if(btn) btn.classList.add('active'); }catch(e){console.log(e)} }
-// ===== PERATURAN & REPORT - DIPERBAIKI: ONCLICK TADI SYNTAX ERROR =====
-function showPeraturan(k){ document.getElementById('peraturan-hasil').innerHTML='<b>'+k+'</b> - Detail '+k+' : Standar Operational Procedure / Memo Internal / Work Instruction / Peraturan Perusahaan / POJK - isi file di sini'; }
-function showReport(k){ document.getElementById('report-hasil').innerHTML='<b>'+k+'</b> - Detail Report '+k; }
-
-// ===== CAAT =====
-const SHEET_URL = "https://script.google.com/macros/s/AKfycbyuvPWy4fUlBLGR-eAOEewyHV5K-O0jm0v9YJpagq4QgoXoGZI3OA94w981AiG5FqXHXg/exec";
-
-const LIST_KODE = ['TA-1','TA-2','TA-3','TA-4','TA-5','TA-6','TA-7','TA-8','TA-9','TA-10','TA-11','TB-2','TC-1','TD-1','TD-2','TD-3','TD-4','TD-5','TD-6','TD-7','TE-1','TE-2','TE-3','TE-4','TE-5','TF-1','TF-2','TF-3','TF-4','TH-1','SO-Kas Angsuran','SO-Other Cash','SO-BPKB','SO-ADP','SO-SP BPKB','SO-Tanda Terima','SO-Building'];
-
-async function showTimetable(event, kode){
-  // --- yang lama lu buat nampilin detail, biarin tetep di sini ---
-  // contoh: document.getElementById('detailJudul').innerText = kode;
-
-  // Kalau yang diklik TA-1, langsung auto download semua
-  if(kode === 'TA-1'){
-    var cabang = document.getElementById('kodeCabang').value.trim();
-    var periode = document.getElementById('periodeData').value.trim();
-
-    if(!cabang){ alert('Isi Kode Cabang dulu bro!'); return; }
-    if(!periode){ alert('Isi Periode Data dulu bro!'); return; }
-
-    autoDownloadSemua(cabang, periode);
-  }
-}
-// ISI TAHUN OTOMATIS 2005 SAMPE SETERUSNYA, GA USAH EDIT LAGI TIAP TAHUN
-function isiTahun(){
-  var dari = document.getElementById('dari');
-  var sampai = document.getElementById('sampai');
-  if(!dari || !sampai) return;
-
-  dari.innerHTML = '<option value=""></option>';
-  sampai.innerHTML = '<option value=""></option>';
-
-  for(var th = tahunAwal; th <= tahunAkhir; th++){
-    var o1 = document.createElement('option');
-    o1.value = th; o1.textContent = th;
-    dari.appendChild(o1);
-
-    var o2 = document.createElement('option');
-    o2.value = th; o2.textContent = th;
-    sampai.appendChild(o2);
-  }
-
-  // Biar defaultnya langsung 2026, ga usah pilih lagi kalau mau
-  // dari.value = new Date().getFullYear();
-  // sampai.value = new Date().getFullYear();
-}
-
-// Jalanin pas buka halaman
-window.addEventListener('DOMContentLoaded', isiTahun);
-
-async function autoDownloadSemua(cabang, periode){
-  var st = document.getElementById('statusDownload');
-  for(let i = 0; i < LIST_KODE.length; i++){
-    let kode = LIST_KODE[i];
-    if(st) st.innerText = "Download " + kode + " (" + (i+1) + "/" + LIST_KODE.length + ")...";
-    try{
-      // Narik dari Sheet pake cabang + periode + kode
-      let url = SHEET_URL + "?cabang=" + encodeURIComponent(cabang) + "&periode=" + encodeURIComponent(periode) + "&kode=" + encodeURIComponent(kode);
-      let res = await fetch(url);
-      let data = await res.json();
-
-      // Download jadi CSV, nama file: 002_2026-01_TA-1.csv
-      let csv = "Kode,Cabang,Periode,Data\n" + kode + "," + cabang + "," + periode + "," + JSON.stringify(data).replace(/,/g,';');
-      let blob = new Blob([csv], {type:'text/csv'});
-      let a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = cabang + "_" + periode + "_" + kode + ".csv";
-      a.click();
-
-      await new Promise(r => setTimeout(r, 600)); // jeda biar ga ke-block browser
-    }catch(e){ console.log("Gagal " + kode, e); }
-  }
-  if(st) st.innerText = "✅ Beres, " + cabang + " " + periode + " semua ke-download";
-}
-// ===== TIMETABLE=====
-var dataTimetable = {
-'TA-1':{judul:'TA-1 - Nama Nasabah VS Nama BPKB',Business:'All Wheel',Objective:'1. Memastikan bahwa pemakai unit benar nasabah bukan atas nama yang tidak memiliki hubungan keluarga, 2. Memastikan bahwa nama dan alamat BPKB di sistem sesuai dengan KTP',Assertion:'A.Existence / Occurrence, E.Valuation','Exception Criteria':'Nama & alamat KTP nasabah dgn BPKB berbeda (nama BPKB tidak ada dalam KK) Periode data','Data Required':'SFI IA Aplication (TA-1) & Delequency 3 bulan terakhir'},
-'TA-2':{judul:'TA-2 - Kapasitas DSR VS OD dan FID',Business:'All Wheel',Objective:'1. Memastikan aplikasi yang menyimpang ketentuan DSR-nya telah disetujui sesuai dengan regulasi, 2. Memastikan kapasitas nasabah mencukupi untuk membayar angsuran (kualitas kredit), 3. Memastikan kualitas kinerja CMO, 4. Memastikan semua aplikasi diajukan dengan dokumen persyaratan kredit yang lengkap dan sesuai dengan standar regulasi',Assertion:'A. Existence / Occurrence, B. Completeness, E. Valuation','Exception Criteria':'1. 3 CMO penyumbang F12 L14 terbesar vs Volume / Percentage, 2. Nasabah <= angsuran 12 dengan kriteria: - TDP antara 25% - 27,5% dan DSR RAK >40%, - TDP <27,5% dan DSR RAK >60%, - OD > 0','Data Required':'SFI IA Aplication (TA-2), Delequency 3 bulan terakhir'},
-'TA-3':{judul:'TA-3 - Double Customer ID and OD',Business:'All Wheel',Objective:'Memastikan kapasitas nasabah mencukupi untuk membayar angsuran (kualitas kredit)',Assertion:'E. Valuation','Exception Criteria':'Nasabah dengan pengajuan kredit lebih dari 1 dengan kondisi OD salah satu nomor kontrak OD atau keduanya OD (salah satu masuk periode data)','Data Required':'SFI IA Aplication (TA-3), Delequency 3 bulan terakhir'},
-'TA-4':{judul:'TA-4 - Customer Reject & Blacklist',Business:'All Wheel',Objective:'1. Memastikan persetujuan aplikasi nasabah cancel / reject diproses tanpa ada modifikasi data dari aplikasi sebelumnya, 2.Memastikan aplikasi Cust Blacklist (Reposses dan WO) tidak dilakukan proses PPD, 3. Memastikan aplikasi customer negative list diproses sesuai dengan regulasi',Assertion:'B. Completeness, E. Valuation','Exception Criteria':'1. Persetujuan aplikasi nasabah reject diproses dengan modifikasi data / dokumen dari aplikasi sebelumnya, 2. Cust Blacklist (Reposses dan WO) dilakukan PPD kembali, 3. Customer negative list dilakukan PPD tidak sesuai dengan ketentuan regulasi','Data Required':'SFI IA Aplication (TA-4), Delequency 3 bulan terakhir'},
-'TA-5':{judul:'TA-5 - Incentive Dealer',Business:'All Wheel',Objective:'Memastikan pembayaran insentif dealer kepada PIC dealer yang berhak menerima',Assertion:'A. Existence / Occurrence','Exception Criteria':'PIC Penerima Refund tidak sesuai yang seharusnya minimum terdapat PIC Sales, Sales Head, dan BM.','Data Required':'SFI IA Aplication (TA-5), Delequency 3 bulan terakhir'},
-'TA-6':{judul:'TA-6 - No Handphone VS Nama Nasabah',Business:'All Wheel',Objective:'1. Memastikan No Handphone nasabah asli / valid (tidak palsu), 2. Memastikan konfirmasi order / customer consent terkirim ke nasabah',Assertion:'A. Existence / Occurrence','Exception Criteria':'1. No Handphone sama namun digunakan oleh beda nasabah dan bukan merupakan pasangan / penjamin nasabah, salah satu masuk periode data dan Aktif, 2. No Handphone yang diinput pada konfirmasi order oleh MH berbeda dengan yang diinput pada sistem confins.','Data Required':'SFI IA Aplication (TA-6), Delequency 3 bulan terakhir'},
-'TA-7':{judul:'TA-7 - Beda nasabah pada alamat yang sama dengan status AR OD',Business:'All Wheel',Objective:'1. Memastikan area persetujuan kredit tidak berada dalam wilayah blacklist, 2. Memastikan pengajuan kredit benar diajukan oleh nasabah',Assertion:'E. Valuation','Exception Criteria':'1. Alamat sama dengan nasabah yg berbeda dengan kondisi salah satunya overdue atau keduanya overdue atau salah satu masuk periode data dengan kondisi overdue, 2. Nasabah atau keluarga nasabah dengan pengajuan tanpa mekanisme addtional order/ repeat order.','Data Required':'SFI IA Aplication (TA-7), Delequency 3 bulan terakhir'},
-'TA-8':{judul:'TA-8 - Percentage TDP',Business:'All Wheel',Objective:'Memastikan kebenaran pengajuan kredit dengan percentage TDP besar',Assertion:'B. Completeness, E. Valuation','Exception Criteria':'Pengajuan kredit dengan TDP >80%','Data Required':'SFI IA Aplication (TA-8) & Delequency 3 bulan terakhir'},
-'TA-9':{judul:'TA-9 - Aplikasi Lease Back Internal dan Eksternal',Business:'All Wheel',Objective:'Memastikan bahwa nasabah benar mengajukan kredit dan bukan peminjaman dana tunai',Assertion:'B. Completeness, E. Valuation','Exception Criteria':'1. Noka Nosin (NEW) yang muncul lebih dari 2, 2. Nama BPKB sama dengan nama nasabah atau nama keluarga ','Data Required':'SFI IA Aplication (TA-9), Delequency 3 bulan terakhir'},
-'TA-10':{judul:'TA-10 - NPWP Sama VS Nasabah Beda',Business:'All Wheel',Objective:'1. Memastikan nomor NPWP nasabah yang di input ke sistem sesuai dengan fisiknya, 2. Nomor NPWP yang di input di sistem lebih dari 1 untuk beda nasabah',Assertion:'A. Existence / Occurrence, B. Completeness','Exception Criteria':'Nomor NPWP yang dilampirkan bukan milik nasabah','Data Required':'SFI IA Aplication (TA-10), Delequency 3 bulan terakhir'},
-'TA-11':{judul:'TA-11 - Email Sama vs Nasabah Beda',Business:'All Wheel',Objective:'Memastikan e-mail yang tercantum di sistem merupakan e-mail milik nasabah',Assertion:'A. Existence / Occurrence, B. Completeness','Exception Criteria':'Email sama namun digunakan oleh beda nasabah dan bukan merupakan pasangan / penjamin nasabah, salah satu masuk periode data dan Aktif','Data Required':'SFI IA Aplication (TA-11), Delequency 3 bulan terakhir'},
-'TB-2':{judul:'TB-1 - Vouching expense',Business:'All Wheel',Objective:'Memastikan biaya - biaya yang timbul sesuai dengan peruntukan, disetujui oleh pejabat yang berwenang, dan dilakukan pencatatan dengan benar)',Assertion:'A. Existence / Occurrence, B. Completeness, C. Rights & Obligations, D. Allocation, E. Valuation','Exception Criteria':'Biaya Promosi, Other Expense, Representasi dan Entertaint, SPD, biaya peralatan kantor dengan frekuensi sering terjadi dengan nilai nominal yang material','Data Required':'SFI IA Aplication (TB-1)'},
-'TC-1':{judul:'TC-1 - Over Kredit (nasabah lama) VS PPD',Business:'All Wheel',Objective:'1. Adanya nasabah over kredit yang diapprove (diPPD-kan) kembali, 2. Pengajuan over kredit dibebankan biaya administrasi',Assertion:'C. Rights & Obligations, E. Valuation','Exception Criteria':'1. Nama nasabah lama (list Over Credit) yang di PPDkan, 2. Pengajuan over kredit tanpa dibebankan biaya administrasi','Data Required':'SFI IA Aplication (TC-1), Delequency 3 bulan terakhir'},
-'TD-1':{judul:'TD-1 - Tgl Bayar VS Tgl Collect',Business:'All Wheel',Objective:'Memastikan tidak ada uang angsuran yang tertahan atau tidak dibayarkan langsung',Assertion:'A. Existence / Occurrence, B. Completeness, E. Valuation','Exception Criteria':'1. Selisih tgl collect dgn tgl input (tgl bayar) > 1 hari yang tidak disetorkan, 2. All Payment/ WOP','Data Required':'SFI IA Aplication (TD-1), Delequency 3 bulan terakhir'},
-'TD-2':{judul:'TD-2 - Tgl Due Date VS Tgl Collect',Business:'All Wheel',Objective:'Memastikan tidak adanya lapping angsuran',Assertion:'A. Existence / Occurrence, B. Completeness, E. Valuation','Exception Criteria':'1. Due date sekitar awal bulan tapi tgl collect di akhir bulan dan, 2. Pembayaran tersebut dilakukan 2 kali atau lebih dalam satu bulan dengan tipe All WOP','Data Required':'SFI IA Aplication (TD-2) & Delequency 3 bulan terakhir'},
-'TD-3':{judul:'TD-3 - Geotagging Kunjungan sama vs Nasabah beda',Business:'All Wheel',Objective:'1. Memastikan penginputan penugasan dan hasil kunjungan petugas tagih dilakukan sesuai dengan titik geotagging nasabah, 2. Memastikan Hasil Kunjungan Dilakukan Kontrol dan Monitor oleh Head Collection dan BM, 3. Memastikan hasil foto sesuai dengan kunjungan petugas tagih',Assertion:'A. Existence / Occurrence, E. Valuation','Exception Criteria':'1. Petugas tagih tidak melakukan kunjungan sesuai lokasi nasabah, 2. Section Head tidak kontrol hasil kunjungan','Data Required':'SFI IA Aplication (TD-3), Delequency 3 bulan terakhir'},
-'TD-4':{judul:'TD-4 - Trend AR',Business:'All Wheel',Objective:'Memastikan tidak ada lapping angsuran oleh petugas penerima angsuran',Assertion:'A. Existence / Occurrence, B. Completeness, E. Valuation','Exception Criteria':'1. Payment type "online payment" sebagai trend tetapi terdapat payment type "WInpay", 2. Nasabah yg pernah memberikan deposit (kapasitas cukup mampu untuk pembayaran), dan selanjutnya current (tidak pernah ada deposit)., 3. Penurunan OD yang cukup drastis, kemudian trend AR OD (current), 4. Nasabah OD di atas 60 / 90 hari dengan payment type KAS, 5. OD 31-180 ditangani oleh eksternal','Data Required':'SFI IA Aplication (TD-4), Delequency 3 bulan terakhir'},
-'TD-5':{judul:'TD-5 - Delequency (Coll Mon) vs Pembayaran (dibulan Delequency)',Business:'All Wheel',Objective:'Memastikan bahwa proses follow up sesuai dengan kondisi dilapangan',Assertion:'A. Existence / Occurrence, B. Completeness, E. Valuation','Exception Criteria':'Nasabah dengan kriteria kunjungan yang seharusnya tidak ada pembayaran, tetapi ada pembayaran di bulan berjalan (Unit dan atau Nasabah Raib tetapi bayar; Unit Sudah ditarik tetapi ada pembayaran ( All Payment).','Data Required':'SFI IA Aplication (TD-5), Delequency 3 bulan terakhir'},
-'TD-6':{judul:'TD-6 - Penugasan/ Kunjungan vs Pembayaran',Business:'All Wheel',Objective:'1. Memastikan aktivitas penagihan angsuran oleh petugas tagih sudah menggunakan mobile collection, 2. Tgl value date pada system CONFINS sesuai dengan tgl kunjungan petugas tagih, 3. Memastikan seluruh PIC sudah diberikan peungasan setiap harinya',Assertion:'A. Existence / Occurrence, E. Valuation','Exception Criteria':'- Petugas tagih tidak melakukan kunjungan dengan MobColl, - Section Head tidak memberikan penugasan, - Delequency tidak diinput, - Hasil kunjungan tidak terekam','Data Required':'SFI IA Aplication (TD-6), Delequency 3 bulan terakhir'},
-'TD-7':{judul:'TD-7 - Online Payment vs Rekening Nasabah',Business:'All Wheel',Objective:'Memastikan bahwa pembayaran angsuran dilakukan oleh nasabah',Assertion:'A. Existence / Occurrence, E. Valuation','Exception Criteria':'WOP Angsuran beda dengan rekening nasabah','Data Required':'SFI IA Aplication (TD-7), Delequency 3 bulan terakhir'},
-'TE-1':{judul:'TE-1 - Biaya Tarik vs Analisa Tarikan',Business:'All Wheel',Objective:'Memastikan bahwa biaya tarik & tebus yang ada sesuai dengan peruntukannya/ tidak ada biaya tarik & tebus fiktif',Assertion:'A. Existence / Occurrence, B. Completeness, C. Rights & Obligations, D. Allocation, E. Valuation','Exception Criteria':'1. Biaya tarik dgn kronologis yg meragukan (dibandingkan dengan trend AR + Collection Monitoring 3 bulan sebelumnya), 2. Account yang ditarik dgn OD < 90, tetapi tanggal tarik (BASTK/ SKMBJ) dengan tanggal BAPK sama, 3. Account OD > 90 ditarik oleh internal yang diajukan biaya tarik eksternal','Data Required':'SFI IA Aplication (TE-1), Delequency 3 bulan terakhir'},
-'TE-2':{judul:'TE-2 - Harga Jual VS PEHM or PPADP',Business:'All Wheel',Objective:'Memastikan ADP terjual diatas atau sama dengan harga PEHM atau PPADP',Assertion:'B. Completeness, E. Valuation','Exception Criteria':'Unit terjual dgn harga < PEHM / PPADP','Data Required':'SFI IA Aplication (TE-2) & Delequency 3 bulan terakhir'},
-'TE-3':{judul:'TE-3 - PEHM tanpa STNK',Business:'All Wheel',Objective:'1. Memastikan kelengkapan STNK pada saat unit ditarik sampai dengan terjual adalah sama., 2. Memastikan tidak adanya selisih harga jual ADP yang berhubungan dengan kelengkapan STNK, 3 Memastikan proses penjualan ADP lelang tertutup sesuai dengan regulasi',Assertion:'A. Existence / Occurrence, B. Completeness, C. Rights & Obligations, D. Allocation, E. Valuation','Exception Criteria':'1. Trend/pola yg bidder dan petugas tariknya sering muncul., 2. Status STNK Tidak Ada (TA), 3. Lelang tertutup','Data Required':'SFI IA Aplication (TE-3), Delequency 3 bulan terakhir'},
-'TE-4':{judul:'TE-4 - Latest Payment VS Tgl Tarik',Business:'All Wheel',Objective:'Memastikan bahwa proses follow up sesuai dengan kondisi dilapangan',Assertion:'A. Existence / Occurrence, B. Completeness, E. Valuation','Exception Criteria':'Unit ditarik tetapi ada pembayaran di bulan berjalan dan ada biaya tebus atau tarik','Data Required':'SFI IA Aplication (TE-4), Delequency 3 bulan terakhir'},
-'TE-5':{judul:'TE-5 - Kredit Lancar VS Over Kredit',Business:'All Wheel',Objective:'Memastikan bahwa proses kredit lancar dilakukan sesuai dengan ketentuan dan over kredt dilakukan secara resmi',Assertion:'A. Existence / Occurrence, B. Completeness, E. Valuation','Exception Criteria':'1. Over kredit unit Kredit Lancar tidak dilakukan secara legal, 2. Proses Kredit Lancar dilakukan sebelum adiministrasi diselesaikan','Data Required':'SFI IA Aplication (TE-5), Delequency 3 bulan terakhir'},
-'TF-1':{judul:'TF-1 - BAST BPKB VS Diskon Denda',Business:'All Wheel',Objective:'Memastikan tidak adanya pengajuan diskon denda fiktif dan manipulasi pengajuan nominal diskon denda',Assertion:'A. Existence / Occurrence, B. Completeness, C. Rights & Obligations, E. Valuation, F. Presentation','Exception Criteria':'Nama nasabah berbeda dengan nama pengambil BPKB','Data Required':'SFI IA Aplication (TF-1), Delequency 3 bulan terakhir'},
-'TF-2':{judul:'TF-2 - BAST BPKB VS PELSUS',Business:'All Wheel',Objective:'Memastikan tidak adanya pengajuan pelsus fiktif dan manipulasi pengajuan pelsus',Assertion:'A. Existence / Occurrence, B. Completeness, C. Rights & Obligations, E. Valuation, F. Presentation','Exception Criteria':'1. Pelunasan dengan pembayaran angsuran <5, 2. Pengajuan Pelsus tanpa ada pengeluaran BPKB, 3. Pembayaran pelunasan dengan RR <85% ','Data Required':'SFI IA Aplication (TF-2), Delequency 3 bulan terakhir'},
-'TF-3':{judul:'TF-3 - BAST BPKB vs Penjualan ADP',Business:'All Wheel',Objective:'Memastikan tidak ada BPKB yang dikeluarkan sebelum dilakukan pembayaran atau pelunasan',Assertion:'A. Existence / Occurrence, B. Completeness, C. Rights & Obligations, E. Valuation, F. Presentation','Exception Criteria':'1. BPKB yg dikeluarkan terlebih dahulu sebelum pelunasan (Penjualan ADP), 2. Selisih pengeluaran BPKB > dengan penjualan ADP (LEBIH dari 30 hr), khusus balai lelang >14 hari setelah surat kuasa balai lelang diterbitkan','Data Required':'SFI IA Aplication (TF-3), Delequency 3 bulan terakhir'},
-'TF-4':{judul:'TF-4 - Klaim Asuransi Cair (selisih lebih pencairan / pencairan klaim > pokok hutang)',Business:'All Wheel',Objective:'Memastikan tidak adanya penggelapan uang pencairan asuransi yang harusnya dibayarkan ke nasabah.',Assertion:'A. Existence / Occurrence, B. Completeness, C. Rights & Obligations, E. Valuation, F. Presentation','Exception Criteria':'Pengembalian sisa dana klaim asuransi tanpa disertai bukti  / dengan cara penyerahan secara Tunai kepada Customer.','Data Required':'SFI IA Aplication (TF-4) & Delequency 3 bulan terakhir'},
-'TH-1':{judul:'TH-1 - Setoran Kas Angsuran',Business:'All Wheel',Objective:'1. Memastikan tidak adanya pending / penggelapan setoran kas angsuran nasabah, 2. Memastikan proses penginputan dan penyetoran uang ke bank dilakukan sesuai prosedur',Assertion:'A. Existence / Occurrence, B. Completeness, C. Rights & Obligations, E. Valuation','Exception Criteria':'Selisih Penerimaan kas angsuran dibandingkan dengan bukti setor bank','Data Required':'SFI IA Aplication (TH-1)'},
-'SO-Kas Angsuran':{judul:'SO - Kas Angsuran',Business:'All Wheel',Objective:'Memastikan tidak adanya selisih penerimaan kas angsuran',Assertion:'B. Completeness','Exception Criteria':'Selisih Penerimaan kas angsuran','Data Required':'SFI IA Aplication (SO-Kas Angsuran)'},
-'SO-Other Cash':{judul:'SO - Other Cash',Business:'All Wheel',Objective:'Memastikan tidak adanya selisih dana atau penyalahgunaan pada dana tersebut',Assertion:'A. Existence / Occurrence, B. Completeness, C. Rights & Obligations, E. Valuation','Exception Criteria':'1. Selisih Dana Other Cash , 2. Penyalahgunaan Dana tersebut','Data Required':'(Manual)'},
-'SO-BPKB':{judul:'SO - BPKB',Business:'All Wheel',Objective:'1. Memastikan tidak adanya selisih pada fisik BPKB dengan data yang ada di sistem, 2. Memastikan fisik BPKB ada pada account yang sudah lunas / terminate, 3. Memastikan nomor / fisik BPKB sesuai dengan sistem',Assertion:'B. Completeness','Exception Criteria':'1. Selisih Stok BPKB yang berada di dalam brankas dengan sistem, 2. Nomor & fisik BPKB sesuai dengan yang ada di sistem','Data Required':'SFI IA Aplication (SO-BPKB)'},
-'SO-ADP':{judul:'SO - ADP',Business:'All Wheel',Objective:'1. Memastikan tidak adanya selisih pada fisik dengan data yang ada di sistem, 2. Spare part unit ADP sesuai dengan kondisi BASTK, 3. Memastikan proses kontrol pencatatan / penyimpanan kunci & STNK telah sesuai regulasi',Assertion:'B. Completeness','Exception Criteria':'1. Selisih Unit ADP yang berada di kantor dengan sistem, 2. Perbedaan kelengkapan fisik ADP dengan BASTK, 3. Proses penyimpanan / Pencatatan Kunci & STNK tidak dilakukan sesuai regulasi','Data Required':'SFI IA Aplication (SO-ADP)'},
-'SO-SP BPKB':{judul:'SO - SP BPKB',Business:'All Wheel',Objective:'Memastikan BPKB yang belum diterima cabang telah dilakukan follow up dengan maksimal',Assertion:'B. Completeness','Exception Criteria':'BPKB dengan status TBO lebih dari 30 hari  tidak dilakukan follow up','Data Required':'SFI IA Aplication (SO-SP BPKB)'},
-'SO-Tanda Terima':{judul:'SO - Tanda Terima',Business:'All Wheel',Objective:'1. Memastikan tidak adanya selisih tanda terima, 2. Memastikan proses kontrol terhadap penggunaan tanda terima telah efektif',Assertion:'B. Completeness','Exception Criteria':'1. Selisih kurang tanda terima, 2. Register tanda terima tidak efektif','Data Required':'(Manual)'},
-'SO-Building':{judul:'SO - Building',Business:'All Wheel',Objective:'1. Memastikan dinding, plafon, lantai, serta kelistrikan tidak ada kerusakan dan kebocoran, 2. Memastikan APAR dilakukan kotrol dan tidak expired, 3. Memastikan ruangan server dilakukan kontrol dan monitoring serta tidak ada barang-barang lain selain server',Assertion:'B. Completeness, E. Valuation','Exception Criteria':'1. Kerusakan gedung dan kebocoran plafon, 2. Apar Expired, 3. Ruang server tidak terkunci, AC tidak dingin, ada barang lain selain server','Data Required':'(Manual)'},
-};
-function showTimetable(evt, kode){
-  try{
-    document.querySelectorAll('#page-timetable .card').forEach(function(c){ c.classList.remove('active'); });
-    if(evt && evt.currentTarget) evt.currentTarget.classList.add('active');
-
-    var d = dataTimetable[kode];
-    if(!d){
-      d = {judul:kode+' - Detail Timetable', Business:'All Wheel', Objective:'Objective untuk '+kode+' - isi sesuai SOP', Assertion:'-', 'Exception Criteria':'Kriteria exception untuk '+kode, 'Data Required':'Kolom yang dibutuhkan untuk '+kode};
-    }
-
-    document.getElementById('detailJudul').innerText = d.judul;
-    document.getElementById('detailIsi').innerHTML =
-      '<table>' +
-      '<tr><td>BUSINESS</td><td>'+d.Business+'</td></tr>' +
-      '<tr><td>OBJECTIVE</td><td>'+d.Objective+'</td></tr>' +
-      '<tr><td>ASSERTION</td><td>'+d.Assertion+'</td></tr>' +
-      '<tr><td>EXCEPTION CRITERIA</td><td style="color:red;font-weight:800">'+d['Exception Criteria']+'</td></tr>' +
-      '<tr><td>DATA REQUIRED</td><td><b>'+d['Data Required']+'</b></td></tr>' +
-      '</table>';
-  }catch(e){ console.log('TIMETABLE error', e); }
-}
-
-window.addEventListener('DOMContentLoaded', function(){
-  var pertama = document.querySelector('#timetable .card');
-  if(pertama){
-    showTimetable({currentTarget:pertama}, 'TA-1');
-  }
-});
-
-// ===== PERATURAN =====
-
-// ===== REPORT =====
-
-// ===== RISK =====
-
-// ===== AUDIT FOLLOWUP - UDAH DIBENERIN, KE SHEET =====
-const SHEET_FOLLOWUP_URL = "https://script.google.com/macros/s/AKfycbyuvPWy4fUlBLGR-eAOEewyHV5K-O0jm0v9YJpagq4QgoXoGZI3OA94w981AiG5FqXHXg/exec";
-let followups = [];
-
-async function loadFollowups(){
-  try{
-    let res = await fetch(SHEET_FOLLOWUP_URL + "?action=loadFollowup");
-    let data = await res.json();
-    followups = Array.isArray(data) ? data : [];
-  }catch(e){
-    followups = JSON.parse(localStorage.getItem('followups')||'[]');
-  }
-  localStorage.setItem('followups', JSON.stringify(followups));
-  renderFollowup();
-}
-
-async function kirimKeSheet(payload){
-  await fetch(SHEET_FOLLOWUP_URL, {
-    method: "POST",
-    headers: {"Content-Type":"text/plain"},
-    body: JSON.stringify(payload)
-  });
-}
-
-function toggleFollowupForm(){
-  let f=document.getElementById('followupForm');
-  f.style.display = f.style.display==='none' ? 'block' : 'none';
-  document.getElementById('reportFollowup').style.display='none';
-}
-function toggleReportFollowup(){
-  let r=document.getElementById('reportFollowup');
-  r.style.display = r.style.display==='none' ? 'block' : 'none';
-  document.getElementById('followupForm').style.display='none';
-  updateReportInfo();
-}
-
-async function saveFollowup(){
-  let d = {
-    Tahun: document.getElementById('fTahun').value,
-    Area: document.getElementById('fArea').value,
-    Cabang: document.getElementById('fCabang').value.trim(),
-    'No Report Audit': document.getElementById('fNoReport').value.trim(),
-    Nomor: document.getElementById('fNomor').value.trim(),
-    'Jenis Temuan': document.getElementById('fJenis').value,
-    Owner: document.getElementById('fOwner').value.trim(),
-    Rekomendasi: document.getElementById('fRekomendasi').value.trim(),
-    Action: document.getElementById('fAction').value.trim(),
-    'Action Reff': document.getElementById('fActionReff').value.trim(),
-    PIC: document.getElementById('fPIC').value.trim(),
-    'Target Date': document.getElementById('fTarget').value,
-    'Action Yang Dilakukan': document.getElementById('fActionDilakukan').value.trim(),
-    'Bukti Pendukung': document.getElementById('fBukti').value.trim(),
-    Status: document.getElementById('fStatus').value
-  };
-  if(!d.Cabang || !d['No Report Audit'] || !d.Nomor){ alert('Isi dulu Cabang, No Report Audit, dan Nomor bro!'); return; }
-  followups.push(d);
-  localStorage.setItem('followups', JSON.stringify(followups));
-  await kirimKeSheet({action:"simpanFollowup", data:d});
-  toggleFollowupForm();
-  renderFollowup();
-  alert('Save! Udah masuk Sheet');
-}
-
-function getFilteredReport(){
-  let t=document.getElementById('rTahun').value, a=document.getElementById('rArea').value, c=document.getElementById('rCabang').value, s=document.getElementById('rStatus').value;
-  return followups.filter(x=>(!t||String(x.Tahun)===String(t)) && (!a||x.Area===a) && (!c||x.Cabang===c) && (!s||x.Status===s));
-}
-function updateReportInfo(){
-  let list=getFilteredReport();
-  document.getElementById('reportInfo').textContent = list.length+' data akan di-download | On Going: '+list.filter(x=>x.Status==='On Going').length+' | Pending: '+list.filter(x=>x.Status==='Pending').length+' | Done: '+list.filter(x=>x.Status==='Done').length;
-}
-function downloadFollowupReport(){
-  let list=getFilteredReport();
-  if(!list.length){ alert('Belum ada data bro!'); return; }
-  let ws=XLSX.utils.json_to_sheet(list);
-  let wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,ws,'Followup');
-  let sum={};
-  list.forEach(x=>{ if(!sum[x.Cabang]) sum[x.Cabang]={Cabang:x.Cabang,'On Going':0,Pending:0,Done:0,Total:0}; sum[x.Cabang].Total++; sum[x.Cabang][x.Status]++; });
-  let ws2=XLSX.utils.json_to_sheet(Object.values(sum));
-  XLSX.utils.book_append_sheet(wb,ws2,'Summary Per Cabang');
-  XLSX.writeFile(wb,'Audit_Followup_'+(document.getElementById('rCabang').value||'Semua')+'.xlsx');
-}
-
-async function changeStatus(idx, newStatus){
-  let x = followups[idx];
-  x.Status = newStatus;
-  localStorage.setItem('followups', JSON.stringify(followups));
-  renderFollowup();
-  await kirimKeSheet({action:"updateStatus", Cabang:x.Cabang, Nomor:x.Nomor, Status:newStatus});
-}
-
-async function delFollowup(i){
-  if(!confirm('Hapus data ini?')) return;
-  let x = followups[i];
-  followups.splice(i,1);
-  localStorage.setItem('followups', JSON.stringify(followups));
-  renderFollowup();
-  await kirimKeSheet({action:"hapusFollowup", Cabang:x.Cabang, Nomor:x.Nomor});
-}
-
-function filterByCabang(c){
-  let el=document.getElementById('filterCabang');
-  if(el){ el.value=c; renderFollowup(); }
-}
-
-function renderFollowup(){
-  let ft = document.getElementById('filterTahun') ? document.getElementById('filterTahun').value : '';
-  let fcEl = document.getElementById('filterCabang');
-  let fsEl = document.getElementById('filterStatus');
-  let fc = fcEl ? fcEl.value : '';
-  let fs = fsEl ? fsEl.value : '';
-  let list = followups.filter(x=>(!ft||String(x.Tahun)===String(ft)) && (!fc||x.Cabang===fc) && (!fs||x.Status===fs));
-
-  if(document.getElementById('sumOngoing')) document.getElementById('sumOngoing').textContent = followups.filter(x=>x.Status==='On Going').length;
-  if(document.getElementById('sumPending')) document.getElementById('sumPending').textContent = followups.filter(x=>x.Status==='Pending').length;
-  if(document.getElementById('sumDone')) document.getElementById('sumDone').textContent = followups.filter(x=>x.Status==='Done').length;
-  if(document.getElementById('sumTotal')) document.getElementById('sumTotal').textContent = followups.length;
-
-  let cabangs=[...new Set(followups.map(x=>x.Cabang).filter(Boolean))];
-  if(fcEl) fcEl.innerHTML = '<option value="">Semua Cabang</option>'+cabangs.map(c=>`<option ${c===fc?'selected':''}>${c}</option>`).join('');
-  let selR=document.getElementById('rCabang');
-  if(selR) selR.innerHTML = '<option value="">Semua Cabang</option>'+cabangs.map(c=>`<option>${c}</option>`).join('');
-
-  let per={};
-  list.forEach(x=>{
-    if(!per[x.Cabang]) per[x.Cabang]={report:x['No Report Audit'],on:0,pen:0,done:0,total:0};
-    per[x.Cabang].total++;
-    if(x.Status==='On Going') per[x.Cabang].on++;
-    if(x.Status==='Pending') per[x.Cabang].pen++;
-    if(x.Status==='Done') per[x.Cabang].done++;
-    per[x.Cabang].report = x['No Report Audit'];
-  });
-
-  let judul=document.getElementById('summaryTitle');
-  if(judul) judul.textContent = 'Summary Follow Up - Tahun ' + (ft||'Semua Tahun') + (fc?' - '+fc:' - Semua Cabang');
-
-  let tbodySum = document.querySelector('#tableSummaryCabang tbody');
-  if(tbodySum) tbodySum.innerHTML = Object.keys(per).map(c=>{
-    let s=per[c];
-    return `<tr onclick="filterByCabang('${c}')" style="cursor:pointer;" title="Klik untuk lihat detail ${c}"><td><b>${c} 👁️</b></td><td>${s.report}</td><td style="color:#ea580c;font-weight:800;">${s.on}</td><td style="color:#ca8a04;font-weight:800;">${s.pen}</td><td style="color:#16a34a;font-weight:800;">${s.done}</td><td><b>${s.total}</b></td></tr>`;
-  }).join('') || '<tr><td colspan="6">Belum ada data untuk tahun ini</td></tr>';
-
-  let tbody = document.querySelector('#tableFollowup tbody');
-  if(tbody) tbody.innerHTML = list.map(x=>{
-    let idx = followups.indexOf(x);
-    let bg = x.Status==='On Going' ? '#fff7ed;color:#ea580c;border:1px solid #fed7aa' : x.Status==='Pending' ? '#fefce8;color:#854d0e;border:1px solid #fde68a' : '#f0fdf4;color:#16a34a;border:1px solid #bbf7d0';
-    let shortRekom = (x.Rekomendasi||'').length > 50 ? (x.Rekomendasi||'').substring(0,50)+'...' : (x.Rekomendasi||'');
-    return `<tr style="border-bottom:1px solid #f1f5f9;">
-      <td><b>${x.Tahun||''}</b><br><small style="color:#64748b;">${x.Area||''}</small></td>
-      <td><b>${x.Cabang||''}</b><br><small style="color:#64748b;">${x['No Report Audit']||''}</small></td>
-      <td><b>${x.Nomor||''}</b><br><span style="font-size:11px;background:#eff6ff;color:#1e40af;padding:2px 6px;border-radius:20px;">${x['Jenis Temuan']||''}</span></td>
-      <td>${x.Owner||''}<br><small style="color:#64748b;">PIC: ${x.PIC||''}</small></td>
-      <td style="max-width:220px;">${shortRekom}<br><small style="color:#64748b;">Target: ${x['Target Date']||'-'}</small></td>
-      <td><select onchange="changeStatus(${idx}, this.value)" style="padding:6px 8px;border-radius:20px;font-weight:800;font-size:11px;cursor:pointer;${bg}"><option ${x.Status==='On Going'?'selected':''}>On Going</option><option ${x.Status==='Pending'?'selected':''}>Pending</option><option ${x.Status==='Done'?'selected':''}>Done</option></select></td>
-      <td><button onclick="viewFollowup(${idx})" style="background:#2563eb;color:white;border:none;padding:7px 12px;border-radius:8px;cursor:pointer;font-weight:700;">👁️ View</button> <button onclick="delFollowup(${idx})" style="background:#fee2e2;border:none;padding:7px 10px;border-radius:8px;cursor:pointer;">Hapus</button></td>
-    </tr>`;
-  }).join('');
-
-  let empty=document.getElementById('emptyFollowup');
-  if(empty) empty.style.display = list.length ? 'none' : 'block';
-
-  ['rTahun','rArea','rCabang','rStatus'].forEach(id=>{ let el=document.getElementById(id); if(el) el.onchange=updateReportInfo; });
-}
-
-function viewFollowup(idx){
-  let x=followups[idx];
-  let bg = x.Status==='On Going' ? '#fff7ed;color:#ea580c' : x.Status==='Pending' ? '#fefce8;color:#854d0e' : '#f0fdf4;color:#16a34a';
-  document.getElementById('viewIsi').innerHTML = `
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;"><span style="background:#eff6ff;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:700;">Tahun: ${x.Tahun||''}</span><span style="background:#f1f5f9;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:700;">Area: ${x.Area||''}</span><span style="background:${bg};padding:6px 10px;border-radius:20px;font-size:12px;font-weight:800;">${x.Status||''}</span></div>
-    <table style="margin-top:0;"><tr><td style="width:150px;"><b>Cabang</b></td><td><b>${x.Cabang||''}</b></td></tr><tr><td><b>No Report Audit</b></td><td>${x['No Report Audit']||''}</td></tr><tr><td><b>Nomor</b></td><td>${x.Nomor||''}</td></tr><tr><td><b>Jenis Temuan</b></td><td>${x['Jenis Temuan']||''}</td></tr><tr><td><b>Owner</b></td><td>${x.Owner||''}</td></tr><tr><td><b>Rekomendasi</b></td><td>${x.Rekomendasi||''}</td></tr><tr><td><b>Action</b></td><td>${x.Action||''}</td></tr><tr><td><b>Action Reff</b></td><td>${x['Action Reff']||'-'}</td></tr><tr><td><b>PIC</b></td><td>${x.PIC||''}</td></tr><tr><td><b>Target Date</b></td><td>${x['Target Date']||'-'}</td></tr><tr><td><b>Action Yang Dilakukan</b></td><td>${x['Action Yang Dilakukan']||'-'}</td></tr><tr><td><b>Bukti Pendukung</b></td><td>${x['Bukti Pendukung']||'-'}</td></tr></table>
-    <div style="margin-top:14px;"><label><b>Ubah Status Langsung</b></label><select onchange="changeStatus(${idx}, this.value); closeView(); viewFollowup(${idx});" style="margin-top:6px;"><option ${x.Status==='On Going'?'selected':''}>On Going</option><option ${x.Status==='Pending'?'selected':''}>Pending</option><option ${x.Status==='Done'?'selected':''}>Done</option></select></div>`;
-  document.getElementById('viewModal').style.display='flex';
-}
-function closeView(){ document.getElementById('viewModal').style.display='none'; }
-
-loadFollowups();
-</script></body></html>
+</body>
+</html>

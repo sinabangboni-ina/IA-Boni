@@ -476,7 +476,7 @@ function caatDownload(kode){
   if(caatGetSheetUrl()){
     caatTarikSheet(true);
   }else{
-    alert('Link Sheet CAAT belum diisi bro. Isi di CAAT_SHEET_URL di blok CAAT');
+    alert('https://script.google.com/macros/s/AKfycbyRx7rrzwtfqCs-A194Xkmpnd5Rw5w_IzQLyUE1M4Uv8RJDxtKL-TxAjj-PWfuqtZWrBw/exec');
   }
 }
 function caatProses(data){
@@ -509,7 +509,7 @@ function caatMuatSampel(){
 async function caatTarikSheet(autoDownload){
   var url=caatGetSheetUrl();
   var m=url.match(/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-  if(!m){alert('Link Sheet CAAT belum diisi / salah bro. Cek CAAT_SHEET_URL');return;}
+  if(!m){alert('https://script.google.com/macros/s/AKfycbyRx7rrzwtfqCs-A194Xkmpnd5Rw5w_IzQLyUE1M4Uv8RJDxtKL-TxAjj-PWfuqtZWrBw/exec');return;}
   var hasil=document.getElementById('caatHasil');
   if(hasil)hasil.innerHTML='<div class="empty">Lagi narik data '+CAAT_AKTIF+'...</div>';
   try{

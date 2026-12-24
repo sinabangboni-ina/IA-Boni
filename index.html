@@ -162,6 +162,60 @@ tr.dup td { background:#fff1f2; }
 .rpt-inp:focus{border-color:#059669;outline:none}
 </style>
 </head>
+<style>
+.sidebar, .sidenav, #sidebar, aside {
+  background-color: #00000c !important;
+  background-image: none !important;
+}
+</style>
+<style>
+#caatLoading{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:99999}
+#caatLoading.show{display:flex}
+.caat-loading-box{background:#fff;padding:22px 26px;border-radius:14px;text-align:center;min-width:240px}
+.caat-spinner{width:42px;height:42px;margin:0 auto 12px;border-radius:50%;border:5px solid #dbeafe;border-top-color:#2563eb;animation:caatSpin .8s linear infinite}
+@keyframes caatSpin{to{transform:rotate(360deg)}}
+</style>
+<div id="caatLoading"><div class="caat-loading-box"><div class="caat-spinner"></div><div id="caatLoadingText" style="font-weight:700;color:#0f172a">Memproses...</div><div style="font-size:13px;color:#64748b;margin-top:6px">Mohon tunggu, data sedang diambil dan Excel disiapkan.</div></div></div>
+<script>
+(function () {
+  function sembunyiinTombol() {
+    document.querySelectorAll("button,a").forEach(function (b) {
+      var t = (b.textContent || "").trim().toLowerCase();
+      if (t === "muat data sampel" || t === "download excel (.xlsx)" || t === "download excel") b.style.display = "none";
+    });
+  }
+  function tampil(kode) {
+    var o = document.getElementById("caatLoading");
+    if (!o) return;
+    document.getElementById("caatLoadingText").textContent = "Memproses " + kode + "...";
+    o.classList.add("show");
+  }
+  function hilang() {
+    var o = document.getElementById("caatLoading");
+    if (o) o.classList.remove("show");
+  }
+  var alertAsli = window.alert;
+  window.alert = function (pesan) { hilang(); return alertAsli.call(window, pesan); };
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-kode],[data-ta],.caat-card,.ta-card,.kode-card,button,[onclick]");
+    if (!el) return;
+    var kode = (el.getAttribute("data-kode") || el.getAttribute("data-ta") || "").trim();
+    if (!kode) {
+      var oc = el.getAttribute("onclick") || "";
+      var mOc = oc.match(/\b(?:TA|TB)-\d+\b/);
+      var mTx = (el.textContent || "").match(/\b(?:TA|TB)-\d+\b/);
+      if (mOc) kode = mOc[0];
+      else if (mTx) kode = mTx[0];
+    }
+    if (!kode) return;
+    tampil(kode.toUpperCase());
+    setTimeout(hilang, 8000);
+  }, true);
+  sembunyiinTombol();
+  document.addEventListener("DOMContentLoaded", sembunyiinTombol);
+  window.addEventListener("load", function () { sembunyiinTombol(); setTimeout(sembunyiinTombol, 1000); });
+})();
+</script>
 <body>
 <div id="loginPage" style="position:fixed;inset:0;background:#0f172a;z-index:999;display:flex;align-items:center;justify-content:center;padding:16px">
 <div style="background:#fff;padding:28px;border-radius:16px;width:340px;max-width:100%;text-align:center">
@@ -172,7 +226,7 @@ tr.dup td { background:#fff1f2; }
 <input id="passInput" type="password" class="inp" placeholder="Password" style="margin:6px 0">
 <button onclick="checkLogin()" style="width:100%;padding:12px;background:#4f46e5;color:#fff;border:0;border-radius:9px;font-weight:700;cursor:pointer;margin-top:6px">MASUK</button>
 <p id="loginError" style="color:red;font-size:13px;display:none;margin-top:10px">Username / Password salah</p>
-<p style="color:#94a3b8;font-size:11px;margin-top:12px">Coba: boni / 12345. Klik BON_BON IA untuk grafik.</p>
+<p style="color:#94a3b8;font-size:11px;margin-top:12px"></p>
 </div></div>
 
 <div id="portalModal" class="portal-modal" onclick="if(event.target===this)tutupPortal()">
@@ -181,15 +235,13 @@ tr.dup td { background:#fff1f2; }
 <div class="portal-head" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
 <div style="display:flex;gap:12px;align-items:center"><img src="internal-audit.jpg" class="logo-foto-sedang" alt="Internal Audit"><div><h2 style="margin:0;font-size:20px">BON_BON IA</h2><p style="margin:4px 0 0;color:#64748b;font-size:13px"></p></div></div>
 <button class="btn btn-red" onclick="tutupPortal()">Tutup X</button></div>
-<div class="ojk-banner" aria-hidden="true"><svg viewBox="0 0 1200 180" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="finBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset=".55" stop-color="#164e63"/><stop offset="1" stop-color="#14532d"/></linearGradient><pattern id="finGrid" width="100" height="45" patternUnits="userSpaceOnUse"><path d="M100 0H0V45" fill="none" stroke="#ffffff" stroke-width="1" opacity=".12"/></pattern></defs><rect width="1200" height="180" fill="url(#finBg)"/><rect width="1200" height="180" fill="url(#finGrid)"/><path d="M85 28 L135 46 V92 Q135 132 85 152 Q35 132 35 92 V46 Z" fill="rgba(255,255,255,.08)" stroke="#facc15" stroke-width="5"/><text x="85" y="96" text-anchor="middle" font-size="28" font-weight="800" fill="#ffffff" style="font-family:Arial">OJK</text><text x="155" y="84" font-size="18" font-weight="800" fill="#ffffff" style="font-family:Arial">OJK</text><text x="157" y="108" font-size="11" fill="#bae6fd" style="font-family:Arial">Terdaftar dan Diawasi Otoritas Jasa Keuangan</text><rect x="155" y="120" width="235" height="25" rx="12" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.35)"/><line x1="400" y1="148" x2="925" y2="148" stroke="#ffffff" stroke-width="2" opacity=".4"/><g stroke-width="3"><line class="candle" x1="439" y1="100" x2="439" y2="144" stroke="#22c55e"/><rect class="candle" x="430" y="108" width="18" height="28" fill="#22c55e"/><line class="candle" x1="484" y1="84" x2="484" y2="134" stroke="#22c55e"/><rect class="candle" x="475" y="92" width="18" height="34" fill="#22c55e"/><line class="candle" x1="529" y1="92" x2="529" y2="130" stroke="#ef4444"/><rect class="candle" x="520" y="100" width="18" height="22" fill="#ef4444"/><line class="candle" x1="574" y1="70" x2="574" y2="122" stroke="#22c55e"/><rect class="candle" x="565" y="78" width="18" height="36" fill="#22c55e"/><line class="candle" x1="619" y1="78" x2="619" y2="118" stroke="#ef4444"/><rect class="candle" x="610" y="86" width="18" height="24" fill="#ef4444"/><line class="candle" x1="664" y1="56" x2="664" y2="106" stroke="#22c55e"/><rect class="candle" x="655" y="64" width="18" height="34" fill="#22c55e"/><line class="candle" x1="709" y1="46" x2="709" y2="92" stroke="#22c55e"/><rect class="candle" x="700" y="54" width="18" height="30" fill="#22c55e"/><line class="candle" x1="754" y1="34" x2="754" y2="78" stroke="#22c55e"/><rect class="candle" x="745" y="42" width="18" height="28" fill="#22c55e"/></g><polyline class="chart-line" points="420,118 470,98 515,108 560,82 605,90 650,66 695,56 740,44 790,36 880,28" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><g fill="#0f172a" stroke="#f59e0b" stroke-width="3"><circle cx="560" cy="82" r="6"/><circle cx="695" cy="56" r="6"/><circle cx="880" cy="28" r="7"/></g><rect x="778" y="10" width="185" height="36" rx="10" fill="#052e16" stroke="#22c55e" stroke-width="2"/><text x="870" y="35" text-anchor="middle" font-size="19" font-weight="800" fill="#4ade80" style="font-family:Arial">IHSG 7.850 ▲</text><g transform="translate(982 16) rotate(-6)"><rect width="195" height="74" rx="10" fill="#0284c7" stroke="#e0f2fe" stroke-width="2"/><rect x="10" y="10" width="175" height="54" rx="6" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 4" opacity=".85"/><text x="97" y="47" text-anchor="middle" font-size="23" font-weight="800" fill="#ffffff" style="font-family:Arial">Rp 100.000</text></g><g transform="translate(998 94) rotate(4)"><rect width="185" height="68" rx="10" fill="#86efac" stroke="#166534" stroke-width="2"/><rect x="10" y="10" width="165" height="48" rx="6" fill="none" stroke="#14532d" stroke-width="2" stroke-dasharray="6 4" opacity=".8"/><text x="92" y="45" text-anchor="middle" font-size="27" font-weight="800" fill="#14532d" style="font-family:Arial">$100</text></g><g class="fin-coin"><circle cx="972" cy="148" r="21" fill="#fbbf24" stroke="#92400e" stroke-width="3"/><text x="972" y="155" text-anchor="middle" font-size="14" font-weight="800" fill="#92400e" style="font-family:Arial">Rp</text></g><g class="fin-coin" style="animation-delay:.8s"><circle cx="1042" cy="154" r="19" fill="#22c55e" stroke="#166534" stroke-width="3"/><text x="1042" y="161" text-anchor="middle" font-size="17" font-weight="800" fill="#ffffff" style="font-family:Arial">$</text></g><text x="24" y="170" font-size="13" fill="#94a3b8" style="font-family:Arial">USD/IDR 15.850 • Emas Rp 1.450.000/gr • Obligasi 6,85%</text></svg></div>
+<div class="ojk-banner" aria-hidden="true"><svg viewBox="0 0 1200 180" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="finBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset=".55" stop-color="#164e63"/><stop offset="1" stop-color="#14532d"/></linearGradient><pattern id="finGrid" width="100" height="45" patternUnits="userSpaceOnUse"><path d="M100 0H0V45" fill="none" stroke="#ffffff" stroke-width="1" opacity=".12"/></pattern></defs><rect width="1200" height="180" fill="url(#finBg)"/><rect width="1200" height="180" fill="url(#finGrid)"/><path d="M85 28 L135 46 V92 Q135 132 85 152 Q35 132 35 92 V46 Z" fill="rgba(255,255,255,.08)" stroke="#facc15" stroke-width="5"/><text x="85" y="96" text-anchor="middle" font-size="28" font-weight="800" fill="#ffffff" style="font-family:Arial">OJK</text><text x="155" y="84" font-size="18" font-weight="800" fill="#ffffff" style="font-family:Arial">OJK</text><text x="157" y="108" font-size="11" fill="#bae6fd" style="font-family:Arial">Terdaftar dan Diawasi Otoritas Jasa Keuangan</text><rect x="155" y="120" width="235" height="25" rx="12" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.35)"/><line x1="400" y1="148" x2="925" y2="148" stroke="#ffffff" stroke-width="2" opacity=".4"/><g stroke-width="3"><line class="candle" x1="439" y1="100" x2="439" y2="144" stroke="#22c55e"/><rect class="candle" x="430" y="108" width="18" height="28" fill="#22c55e"/><line class="candle" x1="484" y1="84" x2="484" y2="134" stroke="#22c55e"/><rect class="candle" x="475" y="92" width="18" height="34" fill="#22c55e"/><line class="candle" x1="529" y1="92" x2="529" y2="130" stroke="#ef4444"/><rect class="candle" x="520" y="100" width="18" height="22" fill="#ef4444"/><line class="candle" x1="574" y1="70" x2="574" y2="122" stroke="#22c55e"/><rect class="candle" x="565" y="78" width="18" height="36" fill="#22c55e"/><line class="candle" x1="619" y1="78" x2="619" y2="118" stroke="#ef4444"/><rect class="candle" x="610" y="86" width="18" height="24" fill="#ef4444"/><line class="candle" x1="664" y1="56" x2="664" y2="106" stroke="#22c55e"/><rect class="candle" x="655" y="64" width="18" height="34" fill="#22c55e"/><line class="candle" x1="709" y1="46" x2="709" y2="92" stroke="#22c55e"/><rect class="candle" x="700" y="54" width="18" height="30" fill="#22c55e"/><line class="candle" x1="754" y1="34" x2="754" y2="78" stroke="#22c55e"/><rect class="candle" x="745" y="42" width="18" height="28" fill="#22c55e"/></g><polyline class="chart-line" points="420,118 470,98 515,108 560,82 605,90 650,66 695,56 740,44 790,36 880,28" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><g fill="#0f172a" stroke="#f59e0b" stroke-width="3"><circle cx="560" cy="82" r="6"/><circle cx="695" cy="56" r="6"/><circle cx="880" cy="28" r="7"/></g><rect x="778" y="10" width="185" height="36" rx="10" fill="#052e16" stroke="#22c55e" stroke-width="2"/><text x="870" y="35" text-anchor="middle" font-size="19" font-weight="800" fill="#4ade80" style="font-family:Arial">IHSG 7.850 ▲</text><g transform="translate(982 16) rotate(-6)"><rect width="195" height="74" rx="10" fill="#0284c7" stroke="#e0f2fe" stroke-width="2"/><rect x="10" y="10" width="175" height="54" rx="6" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 4" opacity=".85"/><text x="97" y="47" text-anchor="middle" font-size="23" font-weight="800" fill="#ffffff" style="font-family:Arial">Rp 100.000</text></g><g transform="translate(998 94) rotate(4)"><rect width="185" height="68" rx="10" fill="#86efac" stroke="#166534" stroke-width="2"/><rect x="10" y="10" width="165" height="48" rx="6" fill="none" stroke="#14532d" stroke-width="2" stroke-dasharray="6 4" opacity=".8"/><text x="92" y="45" text-anchor="middle" font-size="27" font-weight="800" fill="#14532d" style="font-family:Arial">$100</text></g><g class="fin-coin"><circle cx="972" cy="148" r="21" fill="#fbbf24" stroke="#92400e" stroke-width="3"/><text x="972" y="155" text-anchor="middle" font-size="14" font-weight="800" fill="#92400e" style="font-family:Arial">Rp</text></g><g class="fin-coin" style="animation-delay:.8s"><circle cx="1042" cy="154" r="19" fill="#22c55e" stroke="#166534" stroke-width="3"/><text x="1042" y="161" text-anchor="middle" font-size="17" font-weight="800" fill="#ffffff" style="font-family:Arial">$</text></g><text x="24" y="170" font-size="13" fill="#94a3b8" style="font-family:Arial">USD/IDR 15.850 • Emas Rp 1.450.000/gr • Obligasi 6,85%</text></svg></div>
 <div class="portal-stat"><div class="pstat"><small>Total Temuan</small><b id="pTotal">0</b></div><div class="pstat"><small>On Going</small><b id="pOnGoing" style="color:#f59e0b">0</b></div><div class="pstat"><small>Pending</small><b id="pPending" style="color:#e11d48">0</b></div><div class="pstat"><small>Done</small><b id="pDone" style="color:#059669">0</b></div></div>
 <div class="portal-grid">
 <div class="card" style="margin:0"><b style="font-size:13px">Total Temuan per Tahun</b><div class="chart-box" id="gTotalTahun"></div></div>
 <div class="card" style="margin:0"><b style="font-size:13px">Total Causes per Tahun</b><div class="chart-box" id="gCauses4"></div></div>
 <div class="card" style="margin:0"><b style="font-size:13px">Total Rekomendasi dengan Status</b><div class="chart-box" id="gRekomStatus"></div></div>
-<div class="card" style="margin:0"><b style="font-size:13px">Progres Penyelesaian Rekomendasi</b><div class="chart-box" id="gProgres"></div></div>
 </div>
-<div class="card" style="margin-top:16px;margin-bottom:0"><b style="font-size:13px">Progress Penyelesaian per Rekomendasi</b><div id="portalBars" style="margin-top:10px"></div><p id="portalKet" style="font-size:12px;color:#94a3b8;margin:10px 0 0"></p></div>
 </div></div>
 
 <div id="app" style="display:none">
@@ -206,7 +258,8 @@ tr.dup td { background:#fff1f2; }
 
 <!-- ================= HALAMAN CAAT SAJA ================= -->
 <div id="page-caat" class="page active">
-<div class="head"><div><h1>CAAT</h1><p id="caatSub">Urutan: Kode Cabang, Periode Data, baru Kode CAAT.</p></div><div class="actions"><button class="btn btn-gray" onclick="caatMuatSampel()">Muat Data Sampel</button><button class="btn btn-green" onclick="if(caatCekSiap())caatDownloadExcel(CAAT_AKTIF,CAAT_RAW)">Download Excel (.xlsx)</button></div></div>
+<div class="head"><div><h1>CAAT</h1><p id="caatSub">Urutan: Kode Cabang, Periode Data, baru Kode CAAT.</p></div>
+<div class="actions"><button class="btn btn-gray" onclick="caatMuatSampel()">Muat Data Sampel</button><button class="btn btn-green" onclick="if(caatCekSiap())caatDownloadExcel(CAAT_AKTIF,CAAT_RAW)">Download Excel (.xlsx)</button></div></div>
 <div class="card" style="border:2px solid #4f46e5"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px"><select id="caatCab2W" class="inp" onchange="caatPilihCab('2W',this.value)"><option value="">Pilih Kode Cabang 2W</option></select><select id="caatCab4W" class="inp" onchange="caatPilihCab('4W',this.value)"><option value="">Pilih Kode Cabang 4W</option></select></div></div>
 <div class="card" style="border:2px solid #059669"><b style="font-size:13px;color:#059669">PERIODE DATA</b><div class="grid3" style="margin-top:10px"><label style="font-size:12px">Dari Tanggal<input id="caatDari" type="date" class="inp" min="2005-01-01" value="2005-01-01" onchange="caatApplyFilter()" style="margin-top:6px"></label><label style="font-size:12px">Sampai Tanggal<input id="caatSampai" type="date" class="inp" min="2005-01-01" onchange="caatApplyFilter()" style="margin-top:6px"></label></div><p style="font-size:12px;color:#64748b;margin:8px 0 0">Periode mulai dari 2005 sampai tanggal yang dipilih di Sampai.</p></div>
 <div class="card">
@@ -215,8 +268,11 @@ tr.dup td { background:#fff1f2; }
 <div class="caat-grid" id="caatCards"></div>
 <div id="caatDetail" style="display:none"></div>
 </div>
-<div class="card" style="display:none"><label>Link Google Sheet CAAT (setting di kode CAAT)</label><div class="row"><input id="caatSheetUrl" placeholder="https://docs.google.com/spreadsheets/d/ID_SHEET/edit#gid=0"><button class="btn btn-purple" onclick="if(caatCekSiap())caatTarikSheet(true)">Tarik dan Proses Data</button></div></div>
-<div class="stats" style="display:none"><div class="stat"><small>Total Baris Data (sesudah filter)</small><b id="caatStTotal">0</b></div><div class="stat"><small>Terdeteksi Duplikat</small><b id="caatStDup" class="red">0</b></div><div class="stat"><small>Data Unik / Valid</small><b id="caatStUnik" class="green">0</b></div></div>
+<div class="card" style="display:none"><label>'https://script.google.com/macros/s/AKfycbyRx7rrzwtfqCs-A194Xkmpnd5Rw5w_IzQLyUE1M4Uv8RJDxtKL-TxAjj-PWfuqtZWrBw/exec'</label><div class="row">
+  <input id="caatSheetUrl" placeholder="https://docs.google.com/spreadsheets/d/ID_SHEET/edit#gid=0"><button class="btn btn-purple" onclick="if(caatCekSiap())caatTarikSheet(true)">Tarik dan Proses Data</button></div></div>
+<div class="stats" style="display:none"><div class="stat"><small>Total Baris Data (sesudah filter)</small><b id="caatStTotal">0</b></div>
+<div class="stat"><small>Terdeteksi Duplikat</small><b id="caatStDup" class="red">0</b></div>
+<div class="stat"><small>Data Unik / Valid</small><b id="caatStUnik" class="green">0</b></div></div>
 <div id="caatHasil"><div class="empty">Belum ada data. Pilih cabang + periode, baru klik Kode CAAT.</div></div>
 </div>
 
@@ -229,43 +285,259 @@ tr.dup td { background:#fff1f2; }
 <!-- REPORT START -->
 <div id="page-report" class="page" style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin-top:16px">
   <b style="font-size:15px;color:#0b4d2e">REPORT</b>
+
   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px">
-    <input id="rptTahun" class="rpt-inp" placeholder="Tahun">
-    <select id="rptBulan" class="rpt-inp"><option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option><option value="4">April</option><option value="5">Mei</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">Agustus</option><option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select>
-    <input id="rptArea" class="rpt-inp" placeholder="Area">
-    <input id="rptCabang" class="rpt-inp" placeholder="Cabang">
-    <select id="rptKategori" class="rpt-inp"><option value="">Pilih Kategori</option><option value="Fraud">Fraud</option><option value="Compliance">Compliance</option></select>
-    <input id="rptCriteria" class="rpt-inp" placeholder="Criteria">
+    <div>
+      <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:4px">Tahun</div>
+      <select id="rptTahun" class="rpt-inp rpt-tahun">
+        <option value="">Pilih Tahun</option>
+        <option value="2026" selected>2026</option>
+        <option value="2025">2025</option>
+        <option value="2024">2024</option>
+        <option value="2023">2023</option>
+        <option value="2022">2022</option>
+        <option value="2021">2021</option>
+        <option value="2020">2020</option>
+        <option value="2019">2019</option>
+        <option value="2018">2018</option>
+        <option value="2017">2017</option>
+        <option value="2016">2016</option>
+        <option value="2015">2015</option>
+        <option value="2014">2014</option>
+        <option value="2013">2013</option>
+        <option value="2012">2012</option>
+        <option value="2011">2011</option>
+        <option value="2010">2010</option>
+        <option value="2009">2009</option>
+        <option value="2008">2008</option>
+        <option value="2007">2007</option>
+        <option value="2006">2006</option>
+        <option value="2005">2005</option>
+      </select>
+    </div>
+    <div>
+      <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:4px">Bulan</div>
+      <select id="rptBulan" class="rpt-inp">
+        <option value="1">Januari</option>
+        <option value="2">Februari</option>
+        <option value="3">Maret</option>
+        <option value="4">April</option>
+        <option value="5">Mei</option>
+        <option value="6">Juni</option>
+        <option value="7">Juli</option>
+        <option value="8">Agustus</option>
+        <option value="9">September</option>
+        <option value="10">Oktober</option>
+        <option value="11">November</option>
+        <option value="12">Desember</option>
+      </select>
+    </div>
+    <div>
+      <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:4px">Area</div>
+      <select id="rptArea" class="rpt-inp">
+         <option value="">Semua Area</option>
+        <option value="1">Jabodetabek</option>
+        <option value="2">Jabar</option>
+        <option value="3">Jateng</option>
+        <option value="4">Jatim</option>
+        <option value="5">Sumatera</option>
+        <option value="6">Kalimantan</option>
+        <option value="7">Sulawesi</option>
+        <option value="8">IBT</option>
+      </select>
+    </div>
+    <div>
+      <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:4px">Cabang</div>
+      <input id="rptCabang" class="rpt-inp" placeholder="Cabang">
+    </div>
+    <div>
+      <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:4px">Kategori</div>
+      <select id="rptKategori" class="rpt-inp">
+        <option value="">Pilih Kategori</option>
+        <option value="Fraud">Fraud</option>
+        <option value="Compliance">Compliance</option>
+      </select>
+    </div>
+    <div>
+      <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:4px">Criteria</div>
+      <input id="rptCriteria" class="rpt-inp" placeholder="Criteria">
+    </div>
   </div>
 
-  <div style="margin-top:14px"><b>Finding</b> <button type="button" onclick="rptAddFinding()">+ Tambah Finding</button></div>
-  <table class="rpt-tbl" style="margin-top:8px"><tr><th style="width:40px">No</th><th>Uraian Finding</th><th style="width:60px">Aksi</th></tr><tbody id="rptFindingBody"><tr><td>1</td><td><input class="rpt-inp f-uraian" placeholder="Ketik finding disini"></td><td><button type="button" onclick="this.closest('tr').remove();rptRenumber()">Hapus</button></td></tr></tbody></table>
+  <div style="margin-top:14px">
+    <b>Finding</b>
+    <button type="button" onclick="rptAddFinding()">+ Tambah Finding</button>
+  </div>
+  <table class="rpt-tbl" style="margin-top:8px">
+    <tr>
+      <th style="width:40px">No</th>
+      <th>Uraian Finding</th>
+      <th style="width:60px">Aksi</th>
+    </tr>
+    <tbody id="rptFindingBody">
+      <tr>
+        <td>1</td>
+        <td><input class="rpt-inp f-uraian" placeholder="Ketik finding disini"></td>
+        <td><button type="button" onclick="this.closest('tr').remove();rptRenumber()">Hapus</button></td>
+      </tr>
+    </tbody>
+  </table>
 
   <div style="margin-top:14px"><b>Causes</b></div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
-    <div><label class="rpt-lbl">Absence Of Control</label><textarea id="rptCause1" class="rpt-inp" rows="2" placeholder="Keterangan"></textarea></div>
-    <div><label class="rpt-lbl">Uncontrollable Factor</label><textarea id="rptCause2" class="rpt-inp" rows="2" placeholder="Keterangan"></textarea></div>
-    <div><label class="rpt-lbl">Lack Of Control</label><textarea id="rptCause3" class="rpt-inp" rows="2" placeholder="Keterangan"></textarea></div>
-    <div><label class="rpt-lbl">Failure Of Control</label><textarea id="rptCause4" class="rpt-inp" rows="2" placeholder="Keterangan"></textarea></div>
+    <div>
+      <label class="rpt-lbl">Absence Of Control</label>
+      <textarea id="rptCause1" class="rpt-inp" rows="2" placeholder="Keterangan"></textarea>
+    </div>
+    <div>
+      <label class="rpt-lbl">Uncontrollable Factor</label>
+      <textarea id="rptCause2" class="rpt-inp" rows="2" placeholder="Keterangan"></textarea>
+    </div>
+    <div>
+      <label class="rpt-lbl">Lack Of Control</label>
+      <textarea id="rptCause3" class="rpt-inp" rows="2" placeholder="Keterangan"></textarea>
+    </div>
+    <div>
+      <label class="rpt-lbl">Failure Of Control</label>
+      <textarea id="rptCause4" class="rpt-inp" rows="2" placeholder="Keterangan"></textarea>
+    </div>
   </div>
 
-  <div style="margin-top:14px"><b>Resiko</b> <button type="button" onclick="rptAddRisiko()">+ Tambah Risiko</button></div>
-  <table class="rpt-tbl" style="margin-top:8px"><tr><th style="width:40px">No</th><th>Uraian Risiko</th><th style="width:60px">Aksi</th></tr><tbody id="rptRisikoBody"><tr><td>1</td><td><input class="rpt-inp r-uraian" placeholder="Ketik risiko disini"></td><td><button type="button" onclick="this.closest('tr').remove();rptRenumber()">Hapus</button></td></tr></tbody></table>
+  <div style="margin-top:14px">
+    <b>Resiko</b>
+    <button type="button" onclick="rptAddRisiko()">+ Tambah Risiko</button>
+  </div>
+  <table class="rpt-tbl" style="margin-top:8px">
+    <tr>
+      <th style="width:40px">No</th>
+      <th>Uraian Risiko</th>
+      <th style="width:60px">Aksi</th>
+    </tr>
+    <tbody id="rptRisikoBody">
+      <tr>
+        <td>1</td>
+        <td><input class="rpt-inp r-uraian" placeholder="Ketik risiko disini"></td>
+        <td><button type="button" onclick="this.closest('tr').remove();rptRenumber()">Hapus</button></td>
+      </tr>
+    </tbody>
+  </table>
 
   <div style="margin-top:14px;display:flex;gap:8px">
     <button type="button" onclick="rptSimpan()" style="background:#059669;color:#fff;padding:8px 16px;border-radius:8px;border:0;cursor:pointer">Simpan Report</button>
     <button type="button" onclick="rptBatal()" style="padding:8px 16px;border-radius:8px;cursor:pointer">Batal</button>
   </div>
+
   <div id="rptList" style="margin-top:16px"></div>
 </div>
 <!-- REPORT END -->
 
 <!-- ================= HALAMAN AUDIT FOLLOWUP SAJA ================= -->
 <div id="page-followup" class="page">
-<div class="head"><div><h1>AUDIT FOLLOWUP</h1><p>Input followup, semua user bisa edit, status bisa diubah</p></div></div>
-<div class="card"><b style="font-size:13px">Input Audit Followup</b><div class="grid3" style="margin-top:10px"><input id="fuTahun" class="inp" placeholder="Tahun cth: 2026"><input id="fuArea" class="inp" placeholder="Area"><input id="fuCabang" class="inp" placeholder="Cabang"><input id="fuJudul" class="inp span3" placeholder="Judul Temuan"><input id="fuCauses" class="inp span3" placeholder="Causes"><input id="fuPIC" class="inp" placeholder="PIC"><input id="fuRekom" class="inp" placeholder="Rekomendasi"><select id="fuStatus" class="inp"><option value="On Going">On Going</option><option value="Pending">Pending</option><option value="Done">Done</option></select><input id="fuAction" class="inp span2" placeholder="Action Plan"><input id="fuHarus" class="inp" placeholder="Yang harus dilakukan"><input id="fuBukti" class="inp span3" placeholder="Bukti, isi link atau nama file bukti"></div><div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-purple" id="btnFU" onclick="fuSimpan()">Simpan Followup</button><button class="btn btn-gray" onclick="fuBatal()">Batal</button></div></div>
-<div class="card"><b style="font-size:13px">Summary Followup per Rekomendasi</b><div class="grid3" style="margin-top:10px"><select id="fuFltTahun" class="inp" onchange="fuRender()"><option value="">Semua Tahun</option></select><select id="fuFltArea" class="inp" onchange="fuRender()"><option value="">Semua Area</option></select><select id="fuFltCabang" class="inp" onchange="fuRender()"><option value="">Semua Cabang</option></select></div><div id="fuSummary" style="margin-top:12px;font-size:13px;color:#334155;line-height:1.7"></div><button class="btn btn-gray" style="margin-top:10px" onclick="fuResetFilter()">Reset Filter</button><button class="btn btn-green" style="margin-top:10px;margin-left:8px" onclick="fuDownloadExcel()">Download Excel (sesuai filter)</button></div>
-<div id="fuIsi"></div></div>
+  <div class="head">
+    <div>
+      <h1>AUDIT FOLLOWUP</h1>
+      <p>Input followup, semua user bisa edit, status bisa diubah</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <b style="font-size:13px">Input Audit Followup</b>
+    <div class="grid3" style="margin-top:10px">
+      <div>
+        <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:4px">Tahun</div>
+        <input id="fuTahun" class="inp" placeholder="Tahun cth: 2026">
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:4px">Area</div>
+      <select id="rptArea" class="rpt-inp">
+        <option value="">Semua Area</option>
+        <option value="1">Jabodetabek</option>
+        <option value="2">Jabar</option>
+        <option value="3">Jateng</option>
+        <option value="4">Jatim</option>
+        <option value="5">Sumatera</option>
+        <option value="6">Kalimantan</option>
+        <option value="7">Sulawesi</option>
+        <option value="8">IBT</option>
+      </select>
+      </div>
+      <div>
+       <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:4px">Cabang</div>
+        <input id="fuCabang" class="inp" placeholder="Cabang">
+      </div>
+      <div class="span3">
+        <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:4px">Judul Temuan</div>
+        <input id="fuJudul" class="inp" placeholder="Judul Temuan">
+      </div>
+      <div class="span3">
+        <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:4px">Causes</div>
+        <input id="fuCauses" class="inp" placeholder="Causes">
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:4px">PIC</div>
+        <input id="fuPIC" class="inp" placeholder="PIC">
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:4px">Rekomendasi</div>
+        <input id="fuRekom" class="inp" placeholder="Rekomendasi">
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:4px">Status</div>
+        <select id="fuStatus" class="inp">
+          <option value="On Going">On Going</option>
+          <option value="Pending">Pending</option>
+          <option value="Done">Done</option>
+        </select>
+      </div>
+      <div class="span2">
+        <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:4px">Action Plan</div>
+        <input id="fuAction" class="inp" placeholder="Action Plan">
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:4px">Yang Harus Dilakukan</div>
+        <input id="fuHarus" class="inp" placeholder="Yang harus dilakukan">
+      </div>
+      <div class="span3">
+        <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:4px">Bukti</div>
+        <input id="fuBukti" class="inp" placeholder="Bukti, isi link atau nama file bukti">
+      </div>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-purple" id="btnFU" onclick="fuSimpan()">Simpan Followup</button>
+      <button class="btn btn-gray" onclick="fuBatal()">Batal</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <b style="font-size:13px">Summary Followup per Rekomendasi</b>
+    <div class="grid3" style="margin-top:10px">
+      <div>
+        <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:4px">Tahun</div>
+        <select id="fuFltTahun" class="inp" onchange="fuRender()">
+          <option value="">Semua Tahun</option>
+        </select>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:4px">Area</div>
+        <select id="fuFltArea" class="inp" onchange="fuRender()">
+          <option value="">Semua Area</option>
+        </select>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:4px">Cabang</div>
+        <select id="fuFltCabang" class="inp" onchange="fuRender()">
+          <option value="">Semua Cabang</option>
+        </select>
+      </div>
+    </div>
+    <div id="fuSummary" style="margin-top:12px;font-size:13px;color:#334155;line-height:1.7"></div>
+    <button class="btn btn-gray" style="margin-top:10px" onclick="fuResetFilter()">Reset Filter</button>
+    <button class="btn btn-green" style="margin-top:10px;margin-left:8px" onclick="fuDownloadExcel()">Download Excel (sesuai filter)</button>
+  </div>
+
+  <div id="fuIsi"></div>
+</div>
+<!-- AUDIT FOLLOWUP END -->
 <script>
 // ============================================================
 // LOGIN + NAVIGASI SAJA
@@ -500,8 +772,8 @@ function caatProses(data){
 }
 async function caatMuatDariSheet(){
   var url = CAAT_SHEET_URL;
-  if(!url || url.indexOf('https://script.google.com/macros/s/AKfycbyRx7rrzwtfqCs-A194Xkmpnd5Rw5w_IzQLyUE1M4Uv8RJDxtKL-TxAjj-PWfuqtZWrBw/exec') > -1){
-    alert('CAAT_SHEET_URL belum diisi bro');
+  if(!url || url.indexOf('') > -1){
+    alert('https://script.google.com/macros/s/AKfycbyRx7rrzwtfqCs-A194Xkmpnd5Rw5w_IzQLyUE1M4Uv8RJDxtKL-TxAjj-PWfuqtZWrBw/exec');
     return;
   }
   var res = await fetch(url + '?ta=TA-1');
@@ -650,7 +922,7 @@ function rptHapus(i){ if(confirm('Hapus report ini?')){ RPT_LIST.splice(i,1); lo
 function rptRender(){
   var el=document.getElementById('rptList'); if(!el) return;
   if(!RPT_LIST.length){ el.innerHTML='<div style="color:#64748b;font-size:13px">Belum ada report tersimpan</div>'; return; }
-  var h='<b style="font-size:13px">Hasil Input Report ('+RPT_LIST.length+')</b><table class="rpt-tbl" style="margin-top:8px"><tr><th>Tahun-Bulan</th><th>Area / Cabang</th><th>Kategori</th><th>Criteria</th><th>Finding</th><th>Risiko</th><th>Aksi</th></tr>';
+  var h='<b style="font-size:13px">Report ('+RPT_LIST.length+')</b><table class="rpt-tbl" style="margin-top:8px"><tr><th>Tahun-Bulan</th><th>Area / Cabang</th><th>Kategori</th><th>Criteria</th><th>Finding</th><th>Risiko</th><th>Aksi</th></tr>';
   RPT_LIST.forEach(function(x,i){
     h+='<tr><td>'+x.tahun+' / '+rptBulanNama(x.bulan)+'</td><td>'+x.area+' / '+x.cabang+'</td><td>'+x.kategori+'</td><td>'+x.criteria+'</td><td>'+x.finding.length+' finding</td><td>'+x.risiko.length+' risiko</td><td><button class="btn btn-gray" style="padding:2px 10px;font-size:12px" onclick="rptView('+i+')">'+(RPT_TERBUKA===i?'Tutup':'View')+'</button> <button class="btn btn-gray" style="padding:2px 10px;font-size:12px" onclick="rptHapus('+i+')">Hapus</button></td></tr>';
     if(RPT_TERBUKA===i){
@@ -703,9 +975,9 @@ function rptHapus(i){ if(confirm('Hapus report ini?')){ RPT_LIST.splice(i,1); lo
 function rptRender(){
   var el=document.getElementById('rptList'); if(!el) return;
   if(!RPT_LIST.length){ el.innerHTML='<div style="color:#64748b;font-size:13px">Belum ada report tersimpan</div>'; return; }
-  var h='<b style="font-size:13px">Hasil Input Report ('+RPT_LIST.length+')</b><table class="rpt-tbl" style="margin-top:8px"><tr><th>Tahun-Bulan</th><th>Area / Cabang</th><th>Kategori</th><th>Criteria</th><th>Finding</th><th>Risiko</th><th>Aksi</th></tr>';
+  var h='<b style="font-size:13px">Report ('+RPT_LIST.length+')</b><table class="rpt-tbl" style="margin-top:8px"><tr><th>Tahun-Bulan</th><th>Area / Cabang</th><th>Kategori</th><th>Criteria</th><th>Finding</th><th>Risiko</th><th>Aksi</th></tr>';
   RPT_LIST.forEach(function(x,i){
-    h+='<tr><td>'+x.tahun+' / '+rptBulanNama(x.bulan)+'</td><td>'+x.area+' / '+x.cabang+'</td><td>'+x.kategori+'</td><td>'+x.criteria+'</td><td>'+x.finding.length+' finding</td><td>'+x.risiko.length+' risiko</td><td><button onclick="rptView('+i+')">'+(RPT_TERBUKA===i?'Tutup':'View')+'</button> <button onclick="rptHapus('+i+')">Hapus</button></td></tr>';
+    h+='<tr><td>'+x.tahun+' / '+rptBulanNama(x.bulan)+'</td><td>'+x.area+' / '+x.cabang+'</td><td>'+x.kategori+'</td><td>'+x.criteria+'</td><td>'+x.finding.length+' finding</td><td>'+x.risiko.length+' risiko</td><td><button onclick="rptView('+i+')">'+(RPT_TERBUKA===i?'Tutup':'View')+'</button> <button onclick="rptEdit('+i+')">Hapus</button></td></tr>';
     if(RPT_TERBUKA===i){
       h+='<tr style="background:#f0fdf4"><td colspan="7" style="padding:14px 16px">';
       h+='<div><b>FINDING</b><table class="rpt-tbl" style="margin-top:6px;background:#fff"><tr><th>No</th><th>Uraian Finding</th></tr>';

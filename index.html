@@ -401,24 +401,21 @@ function caatRenderCards(){
   });
 }
 function caatPilihCab(jenis,val){
-  var s2=document.getElementById('caatCab2W');
-  var s4=document.getElementById('caatCab4W');
-  if(jenis==='2W'&&s4)s4.value='';
-  if(jenis==='4W'&&s2)s2.value='';
   caatApplyFilter();
 }
 function caatCabangDipilih(){
   var s2=document.getElementById('caatCab2W');
   var s4=document.getElementById('caatCab4W');
-  if(s2&&s2.value)return{jenis:'2W',kode:s2.value};
-  if(s4&&s4.value)return{jenis:'4W',kode:s4.value};
-  return{jenis:'',kode:''};
+  return {
+    '2W': s2 ? s2.value : '',
+    '4W': s4 ? s4.value : ''
+  };
 }
 function caatCekSiap(){
   var pil=caatCabangDipilih();
   var dari=document.getElementById('caatDari').value;
   var sampai=document.getElementById('caatSampai').value;
-  if(!pil.kode){alert('Pilih Kode Cabang dulu bro, di 2W atau 4W');return false;}
+  if(!pil['2W'] && !pil['4W']){alert('Pilih Kode Cabang dulu bro, di 2W atau 4W');return false;}
   if(!dari||!sampai){alert('Isi Periode Dari dan Sampai dulu bro');return false;}
   return true;
 }
@@ -501,9 +498,15 @@ function caatProses(data){
   });
   hasil.innerHTML=h+'</table></div>';
 }
-function caatMuatSampel(){
-  var s=[{"Kode TA":CAAT_AKTIF,"Kode Cabang":"1001","Nama":"Budi","Tanggal":"2005-01-05","Nominal":1500000,"Status":"OK"},{"Kode TA":CAAT_AKTIF,"Kode Cabang":"1001","Nama":"Budi","Tanggal":"2005-01-05","Nominal":1500000,"Status":"OK"},{"Kode TA":CAAT_AKTIF,"Kode Cabang":"1004","Nama":"Ani","Tanggal":"2024-01-06","Nominal":2500000,"Status":"OK"},{"Kode TA":CAAT_AKTIF,"Kode Cabang":"1501","Nama":"Dodi","Tanggal":"2026-02-01","Nominal":1200000,"Status":"OK"}];
-  CAAT_RAW_ALL=s;
+async function caatMuatDariSheet(){
+  var url = CAAT_SHEET_URL;
+  if(!url || url.indexOf('https://script.google.com/macros/s/AKfycbyRx7rrzwtfqCs-A194Xkmpnd5Rw5w_IzQLyUE1M4Uv8RJDxtKL-TxAjj-PWfuqtZWrBw/exec') > -1){
+    alert('CAAT_SHEET_URL belum diisi bro');
+    return;
+  }
+  var res = await fetch(url + '?ta=TA-1');
+  var s = await res.json();
+  CAAT_RAW_ALL = s;
   caatProses(caatFilter(s));
 }
 async function caatTarikSheet(autoDownload){
